@@ -11,5 +11,7 @@ const nextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
   compress: true,
   poweredByHeader: false,
+  // `next upgrade --agent` reads this: security releases only (2026-11-23, 16.4.3 -> 16.4.6).
+  experimental: { agentUpgrade: "security" },
 };
 export default nextConfig;
