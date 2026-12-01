@@ -21,8 +21,8 @@ export const siteConfig = {
   // open to anyone. Their TEXT stays the hub's (minty-web owns the documents, their versions and
   // fingerprints, which sign-up and the acceptance panel record against): these pages read it
   // from `legalSourceUrl` (src/lib/legal.ts), so there is one copy. They sit in the Legal centre
-  // (/legal, src/config/legal.ts); the first addresses (/terms, /privacy, /cookies) redirect into
-  // it, so my.dailyminty.com's redirects and the old live sign-in page still land.
+  // (/legal, src/config/legal.ts) and nowhere else: no redirects from /terms, /privacy, /cookies
+  // (the user, 2026-12-01). my.dailyminty.com and the old live sign-in page link here directly.
   legalUrl: "/legal",
   termsUrl: "/legal/terms",
   privacyUrl: "/legal/privacy",

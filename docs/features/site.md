@@ -64,10 +64,11 @@ most once an hour after, and adds only an `id` to each section heading (`withAnc
 not a document fails the build, and a failed hourly refresh keeps the last good page. So a new document
 version is released in minty-web first; this site picks it up within the hour.
 
-The first addresses `/terms`, `/privacy`, `/cookies` redirect (308) into `/legal/*` (`next.config.mjs`),
-so my.dailyminty.com's redirects (which point at them) and the old live sign-in page still land. The
-footer links Legal, Terms, Privacy and Cookies. Tests: `e2e/legal.spec.ts` (the hub, each page, the
-redirects, the contents and deep links on desktop and a phone; run with `LEGAL_SOURCE_URL` at a
+The documents live only at `/legal/*`: `/terms`, `/privacy` and `/cookies` are 404, with **no
+redirects** (the user, 2026-12-01). my.dailyminty.com and the old live sign-in page link to
+`/legal/*` directly. The footer links Legal, Terms, Privacy and Cookies. Tests:
+`e2e/legal.spec.ts` (the hub, each page, the old addresses 404, the contents and deep links on
+desktop and a phone; run with `LEGAL_SOURCE_URL` at a
 minty-web that serves the 2026-11-28 versions) and `e2e/metadata.spec.ts` (the footer's four links).
 
 ### Held until November (owner, 2026-10-26)

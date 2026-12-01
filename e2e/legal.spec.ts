@@ -53,11 +53,12 @@ for (const { path, heading, title } of DOCUMENTS) {
     expect(text).not.toMatch(/Olive|K11/i);
   });
 
-  test(`${path}: the old address redirects here`, async ({ request }) => {
+  test(`${path}: no other address serves it (no redirects, the user 2026-12-01)`, async ({
+    request,
+  }) => {
     const old = path.replace("/legal", "");
     const response = await request.get(old, { maxRedirects: 0 });
-    expect(response.status()).toBe(308);
-    expect(response.headers().location).toMatch(new RegExp(`${path}$`));
+    expect(response.status()).toBe(404);
   });
 }
 
