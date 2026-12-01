@@ -20,11 +20,13 @@ export const siteConfig = {
   // The Terms and Conditions, Privacy Policy and Cookie Policy are this site's pages (2026-12-01),
   // open to anyone. Their TEXT stays the hub's (minty-web owns the documents, their versions and
   // fingerprints, which sign-up and the acceptance panel record against): these pages read it
-  // from `legalSourceUrl` (src/lib/legal.ts), so there is one copy. my.dailyminty.com/terms,
-  // /privacy and /cookies redirect here, and the old live sign-in page links here too.
-  termsUrl: "/terms",
-  privacyUrl: "/privacy",
-  cookieUrl: "/cookies",
+  // from `legalSourceUrl` (src/lib/legal.ts), so there is one copy. They sit in the Legal centre
+  // (/legal, src/config/legal.ts); the first addresses (/terms, /privacy, /cookies) redirect into
+  // it, so my.dailyminty.com's redirects and the old live sign-in page still land.
+  legalUrl: "/legal",
+  termsUrl: "/legal/terms",
+  privacyUrl: "/legal/privacy",
+  cookieUrl: "/legal/cookies",
   // Where the documents are read from: minty-web's `/api/legal/<kind>/current`. Server only.
   legalSourceUrl: process.env.LEGAL_SOURCE_URL || "https://my.dailyminty.com",
   // The one reply-time promise the site makes (the contact page and the support cards).

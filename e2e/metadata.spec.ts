@@ -37,7 +37,7 @@ for (const { path, title } of PAGES) {
 
 // The operator is Daily Minty Limited (since 2026-11-09): the footer's copyright, the page
 // metadata and the JSON-LD publisher all name it, and nothing names the old operator. The
-// footer links to all three legal documents, the Cookie Policy included (2026-12-01).
+// footer links to the Legal centre and its three documents (2026-12-01).
 test("names Daily Minty Limited as the operator and links every legal document", async ({
   page,
 }) => {
@@ -45,18 +45,20 @@ test("names Daily Minty Limited as the operator and links every legal document",
   const footer = page.locator("footer");
   await expect(footer).toContainText(`© ${new Date().getFullYear()} Daily Minty Limited`);
   for (const [name, href] of [
+    ["Legal", siteConfig.legalUrl],
     ["Terms", siteConfig.termsUrl],
     ["Privacy", siteConfig.privacyUrl],
     ["Cookies", siteConfig.cookieUrl],
   ]) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
-  // This site's own pages since 2026-12-01 (their text is read from minty-web).
-  expect([siteConfig.termsUrl, siteConfig.privacyUrl, siteConfig.cookieUrl]).toEqual([
-    "/terms",
-    "/privacy",
-    "/cookies",
-  ]);
+  // The Legal centre's pages since 2026-12-01 (their text is read from minty-web).
+  expect([
+    siteConfig.legalUrl,
+    siteConfig.termsUrl,
+    siteConfig.privacyUrl,
+    siteConfig.cookieUrl,
+  ]).toEqual(["/legal", "/legal/terms", "/legal/privacy", "/legal/cookies"]);
 
   for (const name of ["author", "creator", "publisher"]) {
     expect(await page.locator(`meta[name="${name}"]`).getAttribute("content"), name).toBe(

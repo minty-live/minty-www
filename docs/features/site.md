@@ -35,28 +35,40 @@ The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the 
 
 All in `src/config/site.ts`:
 
-| What                                           | Where it goes                                                           |
-| ---------------------------------------------- | ----------------------------------------------------------------------- |
-| Join Waitlist (every primary CTA)              | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
-| Log In (navbar, phone menu, learning hero)     | `WAITLIST_URL` - **held on the old app address until November** (below) |
-| Terms, Privacy, Cookies (footer, contact form) | this site's `/terms`, `/privacy`, `/cookies` (since 2026-12-01; below)  |
-| Contact                                        | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
+| What                                                  | Where it goes                                                           |
+| ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| Join Waitlist (every primary CTA)                     | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
+| Log In (navbar, phone menu, learning hero)            | `WAITLIST_URL` - **held on the old app address until November** (below) |
+| Legal, Terms, Privacy, Cookies (footer, contact form) | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below)     |
+| Contact                                               | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
 
 The operator is **Daily Minty Limited** (`siteConfig.author`, since 2026-12-01; it was "Olive & Vine
 HK"): the footer's copyright, the page metadata (`authors`, `creator`, `publisher`) and the JSON-LD
-publisher all read it. `e2e/metadata.spec.ts` holds it, with the footer's three legal links.
+publisher all read it. `e2e/metadata.spec.ts` holds it, with the footer's four legal links.
 
-### The legal pages (2026-12-01)
+### The Legal centre (2026-12-01)
 
-`/terms`, `/privacy` and `/cookies` are this site's pages, but their **text is minty-web's**: minty-web owns
-the documents, versions and fingerprints, because sign-up and the acceptance panel record which version a
-person agreed to. `src/lib/legal.ts` reads `<LEGAL_SOURCE_URL>/api/legal/<kind>/current` (default
-`https://my.dailyminty.com`) at build time and at most once an hour after; an answer that is not a document
-fails the build, and a failed hourly refresh keeps the last good page. my.dailyminty.com's `/terms`,
-`/privacy` and `/cookies` redirect (308) here; its archived versions (`/terms/beta-1`) stay there. So a new
-document version is released in minty-web first; this site picks it up within the hour. The old live
-sign-in page (www.minty.oliveandvinehk.com) links here too. Tests: `e2e/legal.spec.ts` (run with
-`LEGAL_SOURCE_URL` at a minty-web that serves the 2026-11-28 versions).
+Modelled on xero.com/legal. `/legal` is the hub: a title, one line, and a card per published document
+(title, one sentence, "Last updated" read from the document, a link). Each document has its own page:
+`/legal/terms`, `/legal/privacy`, `/legal/cookies` (`/legal/beta-transition` once the Beta Transition
+Terms are published). A page shows breadcrumbs back to the Legal centre, "Last updated ... · Version
+...", a contents list of its sections (folded on a phone, a sticky side list from `lg`), the text with an
+anchor on every section (`/legal/terms#7-fees-payment-and-taxes`), "Back to top" and the fingerprint.
+No PDF and no archived versions yet (decided 2026-12-01). `src/config/legal.ts` is the one list of
+documents (hub, pages, footer, sitemap); `enabled: false` keeps an unpublished one off the site.
+
+The **text is minty-web's**: minty-web owns the documents, versions and fingerprints, because sign-up and
+the acceptance panel record which version a person agreed to. `src/lib/legal.ts` reads
+`<LEGAL_SOURCE_URL>/api/legal/<kind>/current` (default `https://my.dailyminty.com`) at build time and at
+most once an hour after, and adds only an `id` to each section heading (`withAnchors`); an answer that is
+not a document fails the build, and a failed hourly refresh keeps the last good page. So a new document
+version is released in minty-web first; this site picks it up within the hour.
+
+The first addresses `/terms`, `/privacy`, `/cookies` redirect (308) into `/legal/*` (`next.config.mjs`),
+so my.dailyminty.com's redirects (which point at them) and the old live sign-in page still land. The
+footer links Legal, Terms, Privacy and Cookies. Tests: `e2e/legal.spec.ts` (the hub, each page, the
+redirects, the contents and deep links on desktop and a phone; run with `LEGAL_SOURCE_URL` at a
+minty-web that serves the 2026-11-28 versions) and `e2e/metadata.spec.ts` (the footer's four links).
 
 ### Held until November (owner, 2026-10-26)
 

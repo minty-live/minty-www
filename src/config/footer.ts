@@ -19,6 +19,13 @@ export interface FooterLink {
 
 export const footerLinks: FooterLink[] = [
   {
+    key: "legal",
+    label: "Legal",
+    href: siteConfig.legalUrl,
+    style: "text",
+    enabled: true,
+  },
+  {
     key: "terms",
     label: "Terms",
     href: siteConfig.termsUrl,

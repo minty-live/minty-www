@@ -13,5 +13,14 @@ const nextConfig = {
   poweredByHeader: false,
   // `next upgrade --agent` reads this: security releases only (2026-11-23, 16.4.3 -> 16.4.6).
   experimental: { agentUpgrade: "security" },
+  // The legal documents moved into the Legal centre (2026-12-01). The first addresses stay as
+  // permanent redirects: my.dailyminty.com/terms etc. and older links point at them.
+  async redirects() {
+    return ["terms", "privacy", "cookies"].map((kind) => ({
+      source: `/${kind}`,
+      destination: `/legal/${kind}`,
+      permanent: true,
+    }));
+  },
 };
 export default nextConfig;

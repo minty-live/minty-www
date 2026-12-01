@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { LEGAL_CENTRE, getPublishedLegalDocuments } from "@/config/legal";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
@@ -35,8 +36,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
-    // The legal documents (2026-12-01): text read from minty-web, shown here.
-    ...["/terms", "/privacy", "/cookies"].map((path) => ({
+    // The Legal centre and its documents (2026-12-01): text read from minty-web, shown here.
+    ...[LEGAL_CENTRE.path, ...getPublishedLegalDocuments().map((d) => d.path)].map((path) => ({
       url: `${siteConfig.url}${path}`,
       lastModified: now,
       changeFrequency: "yearly" as const,

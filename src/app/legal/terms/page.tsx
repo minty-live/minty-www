@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import LegalDocumentPage from "@/components/legal/LegalDocumentPage";
+import { getLegalDocument } from "@/config/legal";
 import { fetchLegalDocument } from "@/lib/legal";
 import { pageMetadata } from "@/lib/metadata";
 
 // The text is minty-web's, read at build and at most once an hour after (src/lib/legal.ts).
 export const revalidate = 3600;
 
+const entry = getLegalDocument("terms");
+
 export const metadata: Metadata = pageMetadata({
-  title: "Cookie Policy",
-  description:
-    "How Daily Minty Limited uses cookies and similar technologies across its websites and the Minty service.",
-  path: "/cookies",
+  title: entry.title,
+  description: entry.description,
+  path: entry.path,
 });
 
-export default async function CookiesPage() {
-  return <LegalDocumentPage document={await fetchLegalDocument("cookies")} />;
+export default async function TermsPage() {
+  return <LegalDocumentPage entry={entry} document={await fetchLegalDocument(entry.kind)} />;
 }
