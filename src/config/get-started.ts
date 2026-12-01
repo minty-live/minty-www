@@ -373,7 +373,7 @@ export const getStartedContent = {
         icon: "✉",
         title: "Contact support",
         description:
-          "Contact Olive and Vine Consulting for more information, personalised help, or to book an hour with a specialist.",
+          "Contact Daily Minty for more information, personalised help, or to book an hour with a specialist.",
         linkText: "Send a message",
         href: "/resources/contact",
       },

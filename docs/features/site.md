@@ -35,12 +35,28 @@ The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the 
 
 All in `src/config/site.ts`:
 
-| What                                       | Where it goes                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| Join Waitlist (every primary CTA)          | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                          |
-| Log In (navbar, phone menu, learning hero) | `WAITLIST_URL` - **held on the old app address until November** (below)    |
-| Terms, Privacy (footer, contact form)      | minty-web's public pages, `https://my.dailyminty.com/terms` and `/privacy` |
-| Contact                                    | `mailto:hello@dailyminty.com`, WhatsApp, the contact page                  |
+| What                                           | Where it goes                                                           |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Join Waitlist (every primary CTA)              | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
+| Log In (navbar, phone menu, learning hero)     | `WAITLIST_URL` - **held on the old app address until November** (below) |
+| Terms, Privacy, Cookies (footer, contact form) | this site's `/terms`, `/privacy`, `/cookies` (since 2026-12-01; below)  |
+| Contact                                        | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
+
+The operator is **Daily Minty Limited** (`siteConfig.author`, since 2026-12-01; it was "Olive & Vine
+HK"): the footer's copyright, the page metadata (`authors`, `creator`, `publisher`) and the JSON-LD
+publisher all read it. `e2e/metadata.spec.ts` holds it, with the footer's three legal links.
+
+### The legal pages (2026-12-01)
+
+`/terms`, `/privacy` and `/cookies` are this site's pages, but their **text is minty-web's**: minty-web owns
+the documents, versions and fingerprints, because sign-up and the acceptance panel record which version a
+person agreed to. `src/lib/legal.ts` reads `<LEGAL_SOURCE_URL>/api/legal/<kind>/current` (default
+`https://my.dailyminty.com`) at build time and at most once an hour after; an answer that is not a document
+fails the build, and a failed hourly refresh keeps the last good page. my.dailyminty.com's `/terms`,
+`/privacy` and `/cookies` redirect (308) here; its archived versions (`/terms/beta-1`) stay there. So a new
+document version is released in minty-web first; this site picks it up within the hour. The old live
+sign-in page (www.minty.oliveandvinehk.com) links here too. Tests: `e2e/legal.spec.ts` (run with
+`LEGAL_SOURCE_URL` at a minty-web that serves the 2026-11-28 versions).
 
 ### Held until November (owner, 2026-10-26)
 

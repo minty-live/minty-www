@@ -17,10 +17,16 @@ export const siteConfig = {
   waitlistUrl:
     process.env.NEXT_PUBLIC_WAITLIST_FORM_URL ||
     "https://forms.clickup.com/9008167462/f/8ceveh6-19038/4A7KI514BG030HAP22",
-  // The Terms of Use and Privacy Policy are minty-web's pages (the hub owns the legal documents
-  // and their versions), open to anyone - no sign-in.
-  termsUrl: "https://my.dailyminty.com/terms",
-  privacyUrl: "https://my.dailyminty.com/privacy",
+  // The Terms and Conditions, Privacy Policy and Cookie Policy are this site's pages (2026-12-01),
+  // open to anyone. Their TEXT stays the hub's (minty-web owns the documents, their versions and
+  // fingerprints, which sign-up and the acceptance panel record against): these pages read it
+  // from `legalSourceUrl` (src/lib/legal.ts), so there is one copy. my.dailyminty.com/terms,
+  // /privacy and /cookies redirect here, and the old live sign-in page links here too.
+  termsUrl: "/terms",
+  privacyUrl: "/privacy",
+  cookieUrl: "/cookies",
+  // Where the documents are read from: minty-web's `/api/legal/<kind>/current`. Server only.
+  legalSourceUrl: process.env.LEGAL_SOURCE_URL || "https://my.dailyminty.com",
   // The one reply-time promise the site makes (the contact page and the support cards).
   replyPromise: "We reply within one business day.",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@dailyminty.com",
@@ -38,6 +44,8 @@ export const siteConfig = {
     "Minty",
     "Daily Minty",
   ],
-  author: { name: "Olive & Vine HK", url: "https://oliveandvinehk.com" },
+  // The operator (since 2026-11-09): the footer's copyright, the page metadata (authors, creator,
+  // publisher) and the JSON-LD publisher all read it.
+  author: { name: "Daily Minty Limited", url: "https://www.dailyminty.com" },
   social: { twitter: "@dailyminty" },
 } as const;

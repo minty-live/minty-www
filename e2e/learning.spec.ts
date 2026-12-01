@@ -96,3 +96,14 @@ test("the #guide anchor the support cards link to still exists", async ({ page }
   // links.spec.ts strips the fragment, so nothing else covers this target.
   await expect(page.locator("#guide")).toBeAttached();
 });
+
+test("the support card names Daily Minty, not the old operator", async ({ page }) => {
+  await page.goto("/resources/learning");
+  const line = page.getByText(
+    "Contact Daily Minty for more information, personalised help, or to book an hour with a specialist.",
+  );
+  // The cards fade in as they scroll into view, as a reader would reach them.
+  await line.scrollIntoViewIfNeeded();
+  await expect(line).toBeVisible();
+  await expect(page.getByText(/Olive and Vine/)).toHaveCount(0);
+});

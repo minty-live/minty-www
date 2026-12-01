@@ -34,3 +34,42 @@ for (const { path, title } of PAGES) {
     descriptions.set(path, description!);
   });
 }
+
+// The operator is Daily Minty Limited (since 2026-11-09): the footer's copyright, the page
+// metadata and the JSON-LD publisher all name it, and nothing names the old operator. The
+// footer links to all three legal documents, the Cookie Policy included (2026-12-01).
+test("names Daily Minty Limited as the operator and links every legal document", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const footer = page.locator("footer");
+  await expect(footer).toContainText(`© ${new Date().getFullYear()} Daily Minty Limited`);
+  for (const [name, href] of [
+    ["Terms", siteConfig.termsUrl],
+    ["Privacy", siteConfig.privacyUrl],
+    ["Cookies", siteConfig.cookieUrl],
+  ]) {
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+  }
+  // This site's own pages since 2026-12-01 (their text is read from minty-web).
+  expect([siteConfig.termsUrl, siteConfig.privacyUrl, siteConfig.cookieUrl]).toEqual([
+    "/terms",
+    "/privacy",
+    "/cookies",
+  ]);
+
+  for (const name of ["author", "creator", "publisher"]) {
+    expect(await page.locator(`meta[name="${name}"]`).getAttribute("content"), name).toBe(
+      "Daily Minty Limited",
+    );
+  }
+  const jsonLd = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(JSON.parse(jsonLd!).publisher).toMatchObject({
+    "@type": "Organization",
+    name: "Daily Minty Limited",
+  });
+
+  // Only the Log In address (a domain, held until the cutover) may still say oliveandvinehk.
+  const text = await page.locator("body").innerText();
+  expect(text).not.toMatch(/Olive|K11/i);
+});
