@@ -50,7 +50,8 @@ export const legalDocuments: LegalDocumentEntry[] = [
     enabled: true,
   },
   {
-    // Published with the live system's acceptance (its plan); listed from then.
+    // Its text is minty-web's beta-transition/2026-11-28 (pinned 2026-12-02); listed once the owner
+    // says to publish. The live system is not changed (owner, 2026-12-02).
     kind: "beta-transition",
     path: "/legal/beta-transition",
     title: "Beta Transition Terms",
