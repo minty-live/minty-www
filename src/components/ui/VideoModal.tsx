@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
+import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
+import YouTubeGate from "@/components/consent/YouTubeGate";
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -11,6 +13,15 @@ interface VideoModalProps {
 }
 
 export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoModalProps) {
+  // "Play this video" on the cookie gate: this opening only (Cookie Policy §6).
+  const [playOnce, setPlayOnce] = useState(false);
+  const [seenOpen, setSeenOpen] = useState(isOpen);
+  if (isOpen !== seenOpen) {
+    setSeenOpen(isOpen);
+    setPlayOnce(false);
+  }
+  const marketingAllowed = useMarketingAllowed();
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -60,16 +71,20 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoMo
           </h3>
         </div>
 
-        {/* YouTube Embed */}
-        <iframe
-          width="100%"
-          height="100%"
-          src={embedUrl}
-          title={title}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="rounded-[24px]"
-        />
+        {/* YouTube Embed, behind the cookie gate while Marketing is off */}
+        {marketingAllowed || playOnce ? (
+          <iframe
+            width="100%"
+            height="100%"
+            src={embedUrl}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="rounded-[24px]"
+          />
+        ) : (
+          <YouTubeGate onPlayOnce={() => setPlayOnce(true)} className="rounded-[24px] pt-14" />
+        )}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { CURRENCY, PLANS } from "@/config/pricing";
+import ConsentProvider from "@/components/consent/ConsentProvider";
 import "./globals.css";
 
 // Plus Jakarta Sans, self-hosted through next/font as the three app frontends host Inter
@@ -97,7 +98,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* The cookie choice (src/lib/consent.ts): banner, Manage cookies, gated embeds. */}
+        <ConsentProvider>{children}</ConsentProvider>
+      </body>
     </html>
   );
 }

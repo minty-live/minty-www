@@ -18,7 +18,7 @@ npm run dev                    # http://localhost:3000
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
 | `/`                           | landing                                                                                                      | `src/config/landing.ts`                                   |
 | `/pricing`                    | plans and module tiles (names and prices: `src/config/pricing.ts`, which mirrors the subscription catalogue) | `src/components/pricing/PricingGrid.tsx`                  |
-| `/resources/learning`         | getting-started guides (YouTube embeds)                                                                      | `src/config/get-started.ts`                               |
+| `/resources/learning`         | getting-started guides (YouTube embeds, behind the cookie choice: `docs/features/site.md`)                   | `src/config/get-started.ts`                               |
 | `/resources/faq`              | FAQ                                                                                                          | `src/config/faq.ts`                                       |
 | `/resources/xero-integration` | how the Xero sync works (in the sitemap, not the nav)                                                        | `src/config/xero-integration.ts`                          |
 | `/resources/contact`          | the contact form                                                                                             | `src/components/contact/ContactFormSection.tsx`           |

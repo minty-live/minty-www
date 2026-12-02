@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 import Icon from "@/components/ui/Icon";
+import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
+import YouTubeGate from "@/components/consent/YouTubeGate";
 
 /** Pull the video id out of any YouTube URL form. */
 function youtubeId(videoUrl: string): string {
@@ -100,10 +102,15 @@ export default function VideoPlayer({
   // Each newly opened video assumes sound again until the player says otherwise (adjusted during
   // render when isPlaying changes, rather than in an effect).
   const [seenPlaying, setSeenPlaying] = useState(isPlaying);
+  // "Play this video" on the cookie gate: this video, this time only (Cookie Policy §6).
+  const [playOnce, setPlayOnce] = useState(false);
+  const marketingAllowed = useMarketingAllowed();
   if (isPlaying !== seenPlaying) {
     setSeenPlaying(isPlaying);
     setIsMuted(false);
+    setPlayOnce(false);
   }
+  const embedAllowed = marketingAllowed || playOnce;
 
   // The iframe reports its state (mute included) once we subscribe with a
   // `listening` message — that is what tells us whether the browser honoured
@@ -221,21 +228,25 @@ export default function VideoPlayer({
         className,
       )}
     >
-      <iframe
-        ref={iframeRef}
-        width="100%"
-        height="100%"
-        src={buildEmbedUrl(videoUrl)}
-        onLoad={onIframeLoad}
-        title={title}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
-        className="w-full h-full border-0"
-      />
+      {embedAllowed ? (
+        <iframe
+          ref={iframeRef}
+          width="100%"
+          height="100%"
+          src={buildEmbedUrl(videoUrl)}
+          onLoad={onIframeLoad}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="w-full h-full border-0"
+        />
+      ) : (
+        <YouTubeGate onPlayOnce={() => setPlayOnce(true)} className="pt-14" />
+      )}
 
       {/* Sound hint only — YouTube's bar handles volume, scrubbing and
           fullscreen now. Sits top-left so it clears the control bar. */}
-      {isMuted && (
+      {embedAllowed && isMuted && (
         <button
           type="button"
           onClick={unmute}

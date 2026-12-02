@@ -4,20 +4,26 @@ import { useState, useEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
 import { landingContent } from "@/config/landing";
 import FadeContent from "@/animations/landing/fadeanim";
+import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
+import YouTubeGate from "@/components/consent/YouTubeGate";
 export default function DemoSection() {
   const { demo } = landingContent;
   const [isPlaying, setIsPlaying] = useState(false);
+  // "Play this video" on the cookie gate: this one video, this once (Cookie Policy §6).
+  const [playOnce, setPlayOnce] = useState(false);
+  const marketingAllowed = useMarketingAllowed();
   const videoCardRef = useRef<HTMLDivElement>(null);
 
   // Extract video ID from YouTube embed URL
   const videoId = demo.videoUrl.split("/embed/")[1];
   const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
 
-  // Autoplay the demo once the card scrolls into view. Browsers only allow
+  // Autoplay the demo once the card scrolls into view - only when the visitor allows YouTube
+  // (Marketing); otherwise nothing from YouTube loads until they ask. Browsers only allow
   // autoplay when the video is muted, so the iframe URL includes mute=1.
   useEffect(() => {
     const el = videoCardRef.current;
-    if (!el) return;
+    if (!el || !marketingAllowed) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -31,7 +37,7 @@ export default function DemoSection() {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [marketingAllowed]);
 
   return (
     <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>
@@ -61,7 +67,9 @@ export default function DemoSection() {
             ref={videoCardRef}
             className="w-full max-w-4xl aspect-16/10 rounded-[32px] overflow-hidden shadow-[0_20px_50px_rgba(17,59,74,0.08)] bg-white relative"
           >
-            {isPlaying ? (
+            {isPlaying && !marketingAllowed && !playOnce ? (
+              <YouTubeGate onPlayOnce={() => setPlayOnce(true)} />
+            ) : isPlaying ? (
               <iframe
                 width="100%"
                 height="100%"

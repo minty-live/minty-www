@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { ALL_OPTIONAL } from "../src/lib/consent";
+import { seedConsent } from "./consent-cookie";
 
 // The guide curriculum on /resources/learning. The page used to carry its numbering inside the
 // title strings ("1. Daily Closing ..."), which is how the list silently drifted out of the
@@ -41,7 +43,9 @@ test("every module is reachable from the rail", async ({ page }) => {
   }
 });
 
-test("a guide opens in place and closes again", async ({ page }) => {
+test("a guide opens in place and closes again", async ({ page, context }) => {
+  // YouTube allowed, so the player embeds at once (the cookie gate: e2e/consent.spec.ts).
+  await seedConsent(context, ALL_OPTIONAL);
   await page.goto(PATH);
 
   const row = page.locator('[id^="guide-GS-"]').first();

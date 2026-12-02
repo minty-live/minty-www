@@ -71,6 +71,42 @@ redirects** (the user, 2026-12-01). my.dailyminty.com and the old live sign-in p
 desktop and a phone; run with `LEGAL_SOURCE_URL` at a
 minty-web that serves the 2026-11-28 versions) and `e2e/metadata.spec.ts` (the footer's four links).
 
+### Cookies and consent (owner, 2026-12-02)
+
+The site puts the Cookie Policy into practice, starting here before the apps.
+
+- **The choice:** one first-party cookie, `minty_consent` (`src/lib/consent.ts`), for 12 months,
+  `SameSite=Lax`, and `Secure` on https. Its value is `{v, at, functional, analytics, marketing}`.
+  `v` is the policy version (`POLICY_VERSION`, the policy's "Last updated" date, now
+  `2026-11-28`).
+  - Move `POLICY_VERSION` when minty-web publishes a new Cookie Policy. Everyone is asked again.
+  - A cookie that cannot be read, or one for an older version, counts as "not decided". It is
+    never taken as consent.
+- **The categories** are the policy's own (§5).
+  - **Necessary** is always on and is never stored: the contact form's send limit
+    (`minty:contact:submissions` in localStorage).
+  - **Functional** and **Analytics** are offered but unused today.
+  - **Marketing** covers YouTube (owner's choice).
+- **The banner** (`components/consent/CookieBanner.tsx`) shows until the visitor chooses.
+  - Its buttons, Accept all, Reject optional and Manage, carry equal weight.
+  - It spans the bottom of the screen on a phone and is a corner card from `md`.
+  - A spacer the banner's height ends the page, so the footer can be scrolled clear of it.
+- **Manage cookies** (`CookiePreferencesDialog.tsx`) opens from the banner and from the footer's
+  "Manage cookies" button on every page.
+  - It is an in-page modal: Escape closes it, Tab stays inside, and focus returns to whatever
+    opened it.
+- **YouTube is gated** (§6). While Marketing is off, nothing from YouTube loads. The landing demo
+  does not auto-play on scroll, and `DemoSection`, `VideoPlayer` and `VideoModal` show
+  `YouTubeGate` in place of the iframe.
+  - **Play this video** loads that one video this once.
+  - **Always allow YouTube** turns Marketing on.
+  - Posters still come from `img.youtube.com`, which is an image request.
+- The state lives in `ConsentProvider` (in `app/layout.tsx`), read through
+  `useSyncExternalStore`. The server renders "not known yet", so there is no hydration mismatch and
+  no banner flash for someone who has already chosen.
+- **A new optional technology** (analytics, a tag) must load only when its category is on
+  (`useConsent()`), and the dialog's wording must change with it.
+
 ### Held until November (owner, 2026-10-26)
 
 Log In keeps pointing at `https://www.minty.oliveandvinehk.com/`, and the CTAs stay "Join
@@ -128,6 +164,9 @@ format, and refuses `$`/`HK$`.
 - `links`: every internal link resolves.
 - `assets`: every image is served.
 - `learning`: the guide curriculum.
+- `consent`: the banner, Reject/Accept, the YouTube gate on all three players, Manage cookies
+  from the footer (focus back on Escape), the policy-version re-ask, and the fit at 360.
+  `e2e/consent-cookie.ts` seeds a choice for specs that need YouTube allowed (`learning`).
 - `faq`: the tabs and the deep link.
 - `contact`: see the contact doc.
 - `metadata`.

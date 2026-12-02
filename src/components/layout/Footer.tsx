@@ -4,6 +4,7 @@ import { siteConfig } from "@/config/site";
 import { getVisibleFooterLinks, type FooterLink } from "@/config/footer";
 import { cn } from "@/lib/utils";
 import Container from "@/components/ui/Container";
+import ManageCookiesButton from "@/components/consent/ManageCookiesButton";
 
 function FooterAnchor({
   href,
@@ -38,11 +39,12 @@ function FooterAnchor({
   );
 }
 
+// At least 44px tall: these are tap targets on a phone.
+const baseTextClass =
+  "inline-flex min-h-11 items-center px-2 text-ink-muted no-underline text-[13px] font-semibold hover:text-ink transition-colors";
+
 function FooterMenuItem({ link }: { link: FooterLink }) {
   const hasChildren = !!link.children && link.children.length > 0;
-  // At least 44px tall: these are tap targets on a phone.
-  const baseTextClass =
-    "inline-flex min-h-11 items-center px-2 text-ink-muted no-underline text-[13px] font-semibold hover:text-ink transition-colors";
   const buttonClass =
     "inline-flex min-h-11 items-center justify-center rounded-xl bg-ink text-white text-sm font-semibold px-[18px] py-[8px]";
 
@@ -138,6 +140,9 @@ export default function Footer() {
           {visibleLinks.map((link) => (
             <FooterMenuItem key={link.key} link={link} />
           ))}
+          <ManageCookiesButton
+            className={cn(baseTextClass, "bg-transparent border-0 cursor-pointer font-sans")}
+          />
         </nav>
       </Container>
     </footer>
