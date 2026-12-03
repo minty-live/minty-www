@@ -295,8 +295,8 @@ format, and refuses `$`/`HK$`.
 - `locale`: the `/en` redirects (308) and no loop; the 404s; that `/legal`, the sitemap, robots,
   the API and `public/` answer as before; the test language's pages, links and switcher (desktop
   and phone); and a cookie choice holding across the two root layouts.
-- `faq`: the tabs, the deep link by id, by English question and by an unknown value, and the
-  JSON-LD.
+- `faq`: the tabs, the deep link by id, by English question and by an unknown value, the
+  JSON-LD, and an answer from every tab in the server's HTML fetched without JavaScript.
 - `contact`: see the contact doc.
 - `metadata`.
 - `pricing`.

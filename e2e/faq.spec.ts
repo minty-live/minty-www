@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { landingFaq } from "../src/config/faq";
 
 // /resources/faq: three tabs, and a deep link `?faqId=` that opens the tab holding that question with
 // the question expanded. The value is the item's id, or (links made before 2026-12-03) the English
@@ -88,4 +89,23 @@ test("the FAQPage JSON-LD carries every question, the roles table one sentence a
     q.name.startsWith("Why do different users see"),
   );
   expect(roles.acceptedAnswer.text).toContain("Publish to Xero: ACCOUNTANT, ADMIN.");
+});
+
+test("without JavaScript the server's HTML holds an answer from every tab", async ({ request }) => {
+  // What a crawler that runs no JavaScript reads. The JSON-LD repeats every answer, so <script>
+  // blocks are cut first: the answers must be in the page itself, not only in the structured data.
+  const response = await request.get(PATH);
+  expect(response.status()).toBe(200);
+  const html = (await response.text())
+    .replace(/<script[\s\S]*?<\/script>/g, "")
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
+  for (const category of ["beginner", "intermediate", "accountant"] as const) {
+    const item = landingFaq.find((i) => i.category === category && i.body[0]?.type === "p")!;
+    const first = item.body[0] as { text: string };
+    expect(html, `${category}: ${item.id}`).toContain(first.text);
+  }
 });
