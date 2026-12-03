@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import { ALL_OPTIONAL, NECESSARY_ONLY } from "@/lib/consent";

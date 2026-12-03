@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
 import { getStartedContent, parseGuideCode } from "@/config/get-started";
 import type { GuideGroup, GuideItem } from "@/config/get-started";

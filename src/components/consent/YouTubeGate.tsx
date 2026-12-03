@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useConsent } from "./ConsentProvider";

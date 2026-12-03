@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import { cn } from "@/lib/utils";
 
 type ButtonVariant =

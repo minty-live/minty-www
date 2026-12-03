@@ -7,6 +7,8 @@ import { useEmailInput } from "@/lib/emailInput";
 import { EMAIL_ASCII_HINT } from "@/lib/email";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import { localizedHref } from "@/i18n/locales";
+import { useLocale } from "@/i18n/LocaleProvider";
 import {
   CONTACT_FIELDS,
   FIELD_LABELS,
@@ -555,6 +557,7 @@ function ContactCard({
   external?: boolean;
   linkText: string;
 }) {
+  const { locale } = useLocale();
   return (
     <div className="bg-[#FAF6F0] p-4 md:p-6 rounded-[16px] md:rounded-[24px] border border-[#F2EFE8] hover:border-[#E8E1D5] transition-colors">
       <div className="flex items-start gap-3 md:gap-4">
@@ -565,7 +568,8 @@ function ContactCard({
           <h3 className="font-bold text-ink-deep mb-1 text-[13px] md:text-sm">{title}</h3>
           <p className="text-xs text-[#4A7280] leading-relaxed md:leading-4 mb-1">{text}</p>
           <a
-            href={href}
+            // localizedHref leaves external addresses as they are.
+            href={localizedHref(href, locale)}
             {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="inline-flex min-h-11 items-center text-xs font-bold text-teal-deep hover:underline break-all"
           >

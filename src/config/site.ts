@@ -10,7 +10,7 @@ export const siteConfig = {
   // at a redirect. Read server-side only (layout.tsx, robots.ts, sitemap.ts), so it needs no
   // NEXT_PUBLIC_ prefix.
   url: process.env.WWW_URL || "https://www.dailyminty.com",
-  // Read in client components, so next.config.mjs's `env` inlines it - without that entry an
+  // Read in client components, so next.config.ts's `env` inlines it - without that entry an
   // unprefixed variable compiles to nothing in the browser bundle and every Log In button
   // silently falls back to the default below.
   loginUrl: process.env.WAITLIST_URL || "https://www.minty.oliveandvinehk.com/",

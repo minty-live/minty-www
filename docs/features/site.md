@@ -14,7 +14,8 @@ Two v4 behaviour changes needed compat rules, both in `src/app/globals.css`'s ba
 
 Tokens (colours, the two font stacks, shadows, gradients, animations) live in the `@theme`
 block of `globals.css`. There is no `tailwind.config.ts`. Plus Jakarta Sans is the body face
-here, the site's documented exception, self-hosted through `next/font` (`src/app/layout.tsx`).
+here, the site's documented exception, self-hosted through `next/font`
+(`src/components/layout/RootDocument.tsx`).
 
 ## Pages and metadata
 
@@ -43,6 +44,68 @@ has shown FAQ rich results only for government and health sites since 2023, so e
 in search results from it.
 
 The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the hero art.
+
+### Languages (2026-12-03)
+
+The routing is in place; only English is enabled. Translated content comes later (work order
+Phase 3), as do per-language canonicals, `hreflang` and sitemap entries (Phase 4).
+
+**The list.** `src/i18n/locales.ts` is the one list of languages. Routing (`next.config.ts`), the
+static params (`app/[lang]/layout.tsx`), links, the switcher and the tests all read it. Each entry
+has a URL segment (`zh-hk`), a BCP 47 code (`zh-HK`, for `<html lang>`), an Open Graph code
+(`zh_HK`), its name in its own language, and `enabled`. A disabled language is not built, linked
+or listed. To add one: an entry there plus its content. No other code changes.
+
+**Addresses.**
+
+| Address                     | What answers                                                    |
+| --------------------------- | --------------------------------------------------------------- |
+| `/pricing` (no prefix)      | English: `next.config.ts` rewrites it to `app/[lang]` with `en` |
+| `/<segment>/pricing`        | that language                                                   |
+| `/en`, `/en/...`            | 308 to the same address without `/en`, so English has one copy  |
+| `/xx/...`, any unknown path | 404, with the site's not-found page                             |
+| `/legal`, `/legal/*`        | English only, one address each (minty-web links to them)        |
+| `/<segment>/legal/...`      | 404: the Legal centre is not built per language                 |
+
+The rewrite is an `afterFiles` rewrite. It runs only when nothing on disk answered, so `/legal`,
+`/api`, `/_next`, `sitemap.xml`, `robots.txt` and `public/` are never rewritten. It also runs before
+dynamic routes, so `/pricing` is not taken for a language called "pricing". Nothing redirects by
+browser language, IP or cookie, and no language is stored (it would be a Functional technology,
+and the cookie dialog says the site uses none). The URL is the only source.
+
+**Two root layouts.** `app/[lang]/layout.tsx` (marketing pages, every language) and
+`app/(legal)/layout.tsx` (the Legal centre). Both render `components/layout/RootDocument.tsx`:
+font, global CSS, metadata defaults, the `SoftwareApplication` JSON-LD and `ConsentProvider`.
+The two cannot drift. Moving between a marketing page and a legal page reloads the whole page
+(accepted). The consent cookie is on `Path=/`, so a choice holds on both.
+
+**Links.** Every internal link is `@/i18n/LocaleLink`, which applies `localizedHref`. ESLint
+refuses `next/link` anywhere else (`eslint.config.mjs`). No component writes a `/${lang}/...`
+address. `localizedHref` leaves alone: external addresses, `#` and `mailto:`, the Legal centre,
+and English. Log In and Join Waitlist are external and never localized.
+
+**The switcher** (`components/layout/LanguageSwitcher.tsx`, navbar and phone menu) is plain
+`<a hreflang>` links to the same page in each other language, in that language's own name.
+It is hidden while only one language is enabled, and always on the Legal centre.
+
+**The test-only language.** `ENABLE_TEST_LOCALE=1` adds `test` (`/test/...`,
+`<html lang="en-x-test">`). Its text is English, so it exists only to exercise the prefixes before
+a translation does.
+
+- It is server only.
+- `playwright.config.ts` sets it for the dev server the e2e run starts.
+- `next.config.ts` refuses to build on Vercel with it on.
+- Never set it in production.
+- A build without it has no `/test` page (check the `next build` route list).
+
+**The 404.** Un-prefixed unknown paths and unknown languages reach `app/[lang]/[...rest]`, which
+calls `notFound()`. That gives HTTP 404 and `app/[lang]/not-found.tsx`. With the root layout under a
+dynamic segment, Next 16.4 sends that page as an empty document that the browser fills in
+(`<html id="__next_error__">`). It looks the same as before with JavaScript, and is blank without
+it. The fix is Next's `global-not-found.js`, which needs `experimental.globalNotFound`. That flag is
+not on: it waits for the owner's decision.
+
+`next.config.mjs` became `next.config.ts` on 2026-12-03, so it can import the language list.
 
 ### What a crawler reads (2026-12-03)
 
@@ -146,7 +209,7 @@ The site puts the Cookie Policy into practice, starting here before the apps.
   - **Play this video** loads that one video this once.
   - **Always allow YouTube** turns Marketing on.
   - Posters still come from `img.youtube.com`, which is an image request.
-- The state lives in `ConsentProvider` (in `app/layout.tsx`), read through
+- The state lives in `ConsentProvider` (in `RootDocument`, so in both root layouts), read through
   `useSyncExternalStore`. The server renders "not known yet", so there is no hydration mismatch and
   no banner flash for someone who has already chosen.
 - **A new optional technology** (analytics, a tag) must load only when its category is on
@@ -159,7 +222,7 @@ Waitlist", until the full November launch. At the cutover (`minty-infra/CUTOVER.
 
 - point Log In at `https://my.dailyminty.com/login`;
 - rename `WAITLIST_URL` (which is the Log In address, despite its name) to `HUB_URL` in
-  `site.ts`, `next.config.mjs`'s `env` and `.env.example`;
+  `site.ts`, `next.config.ts`'s `env` and `.env.example`;
 - set it in Vercel's production env.
 
 ## Pricing and money
@@ -212,6 +275,9 @@ format, and refuses `$`/`HK$`.
 - `consent`: the banner, Reject/Accept, the YouTube gate on all three players, Manage cookies
   from the footer (focus back on Escape), the policy-version re-ask, and the fit at 360.
   `e2e/consent-cookie.ts` seeds a choice for specs that need YouTube allowed (`learning`).
+- `locale`: the `/en` redirects (308) and no loop; the 404s; that `/legal`, the sitemap, robots,
+  the API and `public/` answer as before; the test language's pages, links and switcher (desktop
+  and phone); and a cookie choice holding across the two root layouts.
 - `faq`: the tabs, the deep link by id, by English question and by an unknown value, and the
   JSON-LD.
 - `contact`: see the contact doc.
