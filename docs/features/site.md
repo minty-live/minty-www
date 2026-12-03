@@ -214,7 +214,8 @@ The site puts the Cookie Policy into practice, starting here before the apps.
 - **The banner** (`components/consent/CookieBanner.tsx`) shows until the visitor chooses.
   - Its buttons, Accept all, Reject optional and Manage, carry equal weight.
   - It spans the bottom of the screen on a phone and is a corner card from `md`.
-  - A spacer the banner's height ends the page, so the footer can be scrolled clear of it.
+  - It may cover the footer: the page ends at the footer, with nothing added below it (owner,
+    2026-12-03). The banner's own Manage button stands in for a covered Manage cookies link.
 - **Manage cookies** (`CookiePreferencesDialog.tsx`) opens from the banner and from the footer's
   "Manage cookies" button on every page.
   - It is an in-page modal: Escape closes it, Tab stays inside, and focus returns to whatever

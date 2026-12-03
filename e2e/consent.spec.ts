@@ -140,6 +140,20 @@ test("a choice made for an older policy version asks again", async ({ page, cont
   await expect(banner(page)).toBeVisible();
 });
 
+test("while the banner shows, the page ends at the footer", async ({ page }) => {
+  // The banner may cover the footer; nothing is added below it (owner, 2026-12-03).
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    await expect(banner(page)).toBeVisible();
+    const gap = await page.evaluate(() => {
+      const footer = document.querySelector("footer")!.getBoundingClientRect();
+      return document.documentElement.scrollHeight - (footer.bottom + window.scrollY);
+    });
+    expect(Math.abs(gap)).toBeLessThan(1); // sub-pixel layout
+  }
+});
+
 test("at 360px the banner and the dialog fit the screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
