@@ -86,15 +86,16 @@ export default function GetStartedFaqSection() {
                       />
                     </button>
 
-                    {isOpen && (
-                      <div
-                        id={`common-faq-body-${item.id}`}
-                        role="region"
-                        className="pl-10 pr-2 pb-4 text-[#5a6d75] text-[13.5px] leading-[1.65]"
-                      >
-                        <p className="text-justify">{item.answer}</p>
-                      </div>
-                    )}
+                    {/* Rendered closed too, `hidden`, so every answer is in the static HTML
+                        for crawlers that run no JavaScript (docs/features/site.md). */}
+                    <div
+                      id={`common-faq-body-${item.id}`}
+                      role="region"
+                      hidden={!isOpen}
+                      className="pl-10 pr-2 pb-4 text-[#5a6d75] text-[13.5px] leading-[1.65]"
+                    >
+                      <p className="text-justify">{item.answer}</p>
+                    </div>
                   </div>
                 );
               })}

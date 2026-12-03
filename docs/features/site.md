@@ -26,8 +26,21 @@ canonical. Until 2026-10-26, four client-component pages (pricing, learning, FAQ
 inherited the layout's, which told search engines they were copies of the homepage.
 `e2e/metadata.spec.ts` holds this.
 
-Interactive parts are client components below the page. The FAQ reads `?faqId=<question>`
-itself (`FaqCategories`, inside a Suspense boundary).
+Interactive parts are client components below the page.
+
+**The FAQ deep link** (2026-12-03): `/resources/faq?faqId=<id>` (the item's `id` in
+`src/config/faq.ts`, for example `one-closing-a-day`) opens that question's tab with it expanded.
+The English question, URL-encoded, still matches, so links made before then keep working; it is
+compared, letters and digits only, against the **English** questions whatever language the page is
+in. A value that matches nothing (a translated question reduces to nothing) opens the first tab with
+nothing expanded. The query is read by a small component in its own Suspense boundary, after the
+first render, so the rest of the list stays in the static HTML (`FaqCategories`).
+
+**The FAQ's structured data** (2026-12-03): `/resources/faq` carries `FAQPage` JSON-LD, rendered by
+the server from the same `landingFaq` (`src/lib/faqJsonLd.ts`). Answers are plain text; the roles
+table is one sentence a row, `<permission>: <roles, comma-separated>.` It is for AI readers. Google
+has shown FAQ rich results only for government and health sites since 2023, so expect no change
+in search results from it.
 
 The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the hero art.
 
@@ -52,6 +65,11 @@ renders every request and hides the static-build problem. CI runs it in its own 
 
 Baseline on 2026-12-03: FAQ questions 5/22, FAQ answers 0/22, Xero guide steps 0/8. The FAQ page's
 static HTML held only a Suspense fallback, and closed accordion rows were not rendered at all.
+
+Since 2026-12-03 every accordion renders every row, open or not: the FAQ page (all three tabs),
+the Xero guide and the Xero FAQ. What the visitor does not see is `hidden` (the other tabs' rows,
+closed answers), never left out. The learning videos (`Guide-Section.tsx`) still render their
+player only on click, so no YouTube frame loads until asked.
 
 **Known and accepted:** `AnimatedContent` and `FadeContent` (`src/animations/landing/`) start
 every section with inline `visibility: hidden` until GSAP runs. The words are in the HTML, so
@@ -194,7 +212,8 @@ format, and refuses `$`/`HK$`.
 - `consent`: the banner, Reject/Accept, the YouTube gate on all three players, Manage cookies
   from the footer (focus back on Escape), the policy-version re-ask, and the fit at 360.
   `e2e/consent-cookie.ts` seeds a choice for specs that need YouTube allowed (`learning`).
-- `faq`: the tabs and the deep link.
+- `faq`: the tabs, the deep link by id, by English question and by an unknown value, and the
+  JSON-LD.
 - `contact`: see the contact doc.
 - `metadata`.
 - `pricing`.

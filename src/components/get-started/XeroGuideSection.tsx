@@ -91,25 +91,26 @@ export default function XeroGuideSection() {
                       />
                     </button>
 
-                    {isOpen && (
-                      <div
-                        id={`xero-guide-body-${item.id}`}
-                        role="region"
-                        className="px-5 md:px-[22px] pb-5 text-ink-soft text-[14.5px] leading-[1.65]"
-                      >
-                        {item.answer.map((paragraph, idx) => (
-                          <p
-                            key={idx}
-                            // Set on the <p> itself rather than inherited, and as an
-                            // arbitrary property so nothing can collapse it with the
-                            // other text-* utilities on the wrapper.
-                            className="text-ink-muted [&+p]:mt-5 text-justify"
-                          >
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
-                    )}
+                    {/* Rendered closed too, `hidden`, so every step is in the static HTML for
+                        crawlers that run no JavaScript (docs/features/site.md). */}
+                    <div
+                      id={`xero-guide-body-${item.id}`}
+                      role="region"
+                      hidden={!isOpen}
+                      className="px-5 md:px-[22px] pb-5 text-ink-soft text-[14.5px] leading-[1.65]"
+                    >
+                      {item.answer.map((paragraph, idx) => (
+                        <p
+                          key={idx}
+                          // Set on the <p> itself rather than inherited, and as an
+                          // arbitrary property so nothing can collapse it with the
+                          // other text-* utilities on the wrapper.
+                          className="text-ink-muted [&+p]:mt-5 text-justify"
+                        >
+                          {paragraph}
+                        </p>
+                      ))}
+                    </div>
                   </article>
                 );
               })}

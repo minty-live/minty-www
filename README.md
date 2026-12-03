@@ -67,7 +67,7 @@ CI (`.github/workflows/ci.yml`) calls the shared `next-web.yml@v1` in
 renders; every internal link resolves; every image and icon a page references is served;
 the contact form renders and its API refuses what it should (GET, a cross-site POST, a filled
 honeypot, an instant submit) and the form's live validation; the FAQ's tabs and its
-`?faqId=<question>` deep link work; each page has its own title and canonical
+`?faqId=<id>` deep link work (the English question still matches, for older links); each page has its own title and canonical
 (`metadata.spec.ts`); prices follow the catalogue and are written `HKD 280` with a
 non-breaking space (`pricing.spec.ts`); and at 360, 768 and 1440 px no page scrolls sideways,
 no text is under 12px, and every phone tap target is at least 44x44 (`responsive.spec.ts`). The route list is derived from `src/config` and `sitemap.ts`,

@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { landingFaq } from "@/config/faq";
+import { landingFaq, type FaqItem } from "@/config/faq";
 import FaqAccordion from "./FaqAccordion";
 import AnimatedContent from "@/animations/landing/heroanim";
 
@@ -13,45 +13,54 @@ const normalize = (str: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** The FAQ a `?faqId=<question>` deep link names, if any. */
-function faqFor(openId?: string | null) {
-  if (!openId) return undefined;
+/**
+ * The FAQ a `?faqId=` deep link names, if any (docs/features/site.md). The item's stable `id`
+ * first (`?faqId=one-closing-a-day`); then, so links made before 2026-12-03 keep working, the
+ * ENGLISH question text, URL-encoded. Always the English questions, whatever language the page is
+ * in: `normalize` keeps only a-z0-9, so a Chinese or Korean question would reduce to "" and match
+ * nothing - the same answer in every language. An unknown value matches nothing.
+ */
+function faqFor(value?: string | null): FaqItem | undefined {
+  if (!value) return undefined;
   // Usually already decoded by useSearchParams; a link encoded twice still matches. A stray '%'
   // makes decodeURIComponent throw, so fall back to the value as given rather than crash.
-  let decoded = openId;
+  let decoded = value;
   try {
-    decoded = decodeURIComponent(openId);
+    decoded = decodeURIComponent(value);
   } catch {}
+  const byId = landingFaq.find((item) => item.id === decoded.trim());
+  if (byId) return byId;
   const wanted = normalize(decoded);
+  if (!wanted) return undefined;
   return landingFaq.find((item) => normalize(item.question) === wanted);
 }
 
-export default function FAQCategories() {
-  // ?faqId=<the question, URL-encoded> opens that question's tab with it expanded.
-  const openId = useSearchParams().get("faqId");
-  const [activeTab, setActiveTab] = useState<"beginner" | "intermediate" | "accountant">(
-    () => faqFor(openId)?.category ?? "beginner",
-  );
-  const [targetId, setTargetId] = useState<string | null>(() => faqFor(openId)?.id ?? null);
+/**
+ * Reads `?faqId=` and reports it, rendering nothing. It is the only part of the FAQ that reads the
+ * query, inside its own Suspense boundary: useSearchParams makes a static build leave its boundary
+ * empty, and until 2026-12-03 that boundary held the whole list, so the HTML carried no FAQ at all.
+ * Reported from an effect, after the first render, so the server's HTML and the first client
+ * render agree (first tab, nothing open); a new value on client navigation reports again.
+ */
+function DeepLink({ onTarget }: { onTarget: (value: string | null) => void }) {
+  const value = useSearchParams().get("faqId");
+  useEffect(() => onTarget(value), [value, onTarget]);
+  return null;
+}
 
-  // A new deep link while mounted (client navigation) re-targets during render - React's
-  // "adjust state when a prop changes" - rather than in an effect, which renders twice.
-  const [seenOpenId, setSeenOpenId] = useState(openId);
-  if (openId !== seenOpenId) {
-    setSeenOpenId(openId);
-    const match = faqFor(openId);
+export default function FAQCategories() {
+  const [activeTab, setActiveTab] = useState<FaqItem["category"]>("beginner");
+  const [targetId, setTargetId] = useState<string | null>(null);
+
+  // Held in state so its identity never changes and DeepLink's effect runs only when the query
+  // does. A link to no question leaves the page as it is.
+  const [onTarget] = useState(() => (value: string | null) => {
+    const match = faqFor(value);
     if (match) {
       setActiveTab(match.category);
       setTargetId(match.id);
     }
-  }
-
-  // Memoised: FaqAccordion re-opens its target when this list changes identity, so a fresh array
-  // would re-open a closed target whenever this component re-renders for any other reason.
-  const filteredFaqs = useMemo(
-    () => landingFaq.filter((item) => item.category === activeTab),
-    [activeTab],
-  );
+  });
 
   return (
     <AnimatedContent
@@ -125,7 +134,10 @@ export default function FAQCategories() {
           </p>
         </div>
 
-        <FaqAccordion items={filteredFaqs} defaultOpenId={targetId} />
+        <FaqAccordion items={landingFaq} category={activeTab} defaultOpenId={targetId} />
+        <Suspense fallback={null}>
+          <DeepLink onTarget={onTarget} />
+        </Suspense>
       </section>
     </AnimatedContent>
   );

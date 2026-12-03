@@ -5,10 +5,15 @@ import { siteConfig } from "./site";
 
 export type ListItem = string | { strong: string; text: string };
 
-// One row of the roles table, in the FaqAccordion's column order.
+// The roles table's columns, in order: the table (FaqAccordion) and the FAQPage JSON-LD's
+// one-sentence-per-row text (src/lib/faqJsonLd.ts) both read it.
+export const ROLES = ["CASHIER", "SHOP MANAGER", "ACCOUNTANT", "ADMIN"] as const;
+export type Role = (typeof ROLES)[number];
+
+// One row of the roles table.
 export type PermissionRow = {
   name: string;
-  roles: { CASHIER: boolean; "SHOP MANAGER": boolean; ACCOUNTANT: boolean; ADMIN: boolean };
+  roles: Record<Role, boolean>;
 };
 
 // The block types FaqAccordion renders.

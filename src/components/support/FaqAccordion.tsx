@@ -3,10 +3,9 @@
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { highlightXero } from "@/components/ui/XeroText";
-import type { FaqItem, FaqBlock, PermissionRow } from "@/config/faq";
+import { ROLES as roles, type FaqItem, type FaqBlock, type PermissionRow } from "@/config/faq";
 
 function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
-  const roles = ["CASHIER", "SHOP MANAGER", "ACCOUNTANT", "ADMIN"];
   const tablePermissions = permissions;
 
   return (
@@ -56,7 +55,7 @@ function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
                       isLast && i === roles.length - 1 && "rounded-br-xl",
                     )}
                   >
-                    {perm.roles[role as keyof typeof perm.roles] ? (
+                    {perm.roles[role] ? (
                       <span
                         aria-label="Allowed"
                         className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D8F3EA] text-[12px] font-bold leading-none text-[#00B49A]"
@@ -82,20 +81,29 @@ function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
   );
 }
 
+/**
+ * Every FAQ of every tab is rendered, question AND answer, so all of it is in the static HTML for
+ * crawlers that run no JavaScript (docs/features/site.md, "What a crawler reads"). What the visitor
+ * does not see is `hidden`, not absent: the other tabs' rows, and every closed answer. A hidden row
+ * leaves the grid, so the visible rows fall into the same cells as before.
+ */
 export default function FaqAccordion({
   items,
+  category,
   defaultOpenId,
 }: {
   items: FaqItem[];
+  /** The tab on show; rows of the other tabs are hidden. */
+  category: FaqItem["category"];
   defaultOpenId?: string | null;
 }) {
   const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? null);
 
-  // A new target or a new list (the parent switched tabs) re-opens the target, adjusted during
-  // render rather than in an effect.
-  const [seen, setSeen] = useState({ defaultOpenId, items });
-  if (seen.defaultOpenId !== defaultOpenId || seen.items !== items) {
-    setSeen({ defaultOpenId, items });
+  // A new target or a new tab re-opens the target, adjusted during render rather than in an
+  // effect.
+  const [seen, setSeen] = useState({ defaultOpenId, category });
+  if (seen.defaultOpenId !== defaultOpenId || seen.category !== category) {
+    setSeen({ defaultOpenId, category });
     if (defaultOpenId) setOpenId(defaultOpenId);
   }
 
@@ -118,6 +126,7 @@ export default function FaqAccordion({
           <article
             key={item.id}
             id={`faq-${item.id}`}
+            hidden={item.category !== category}
             className={cn(
               "bg-white border rounded-[14px] overflow-hidden transition-all duration-200 h-fit",
               "border-line hover:border-ink/18 hover:-translate-y-0.5 hover:shadow-minty-md",
@@ -148,15 +157,14 @@ export default function FaqAccordion({
                 )}
               />
             </button>
-            {isOpen && (
-              <div
-                id={`faq-body-${item.id}`}
-                className="px-[22px] pb-5 text-ink-soft text-[14.5px] leading-[1.65]"
-                role="region"
-              >
-                {renderBlocks(item.body)}
-              </div>
-            )}
+            <div
+              id={`faq-body-${item.id}`}
+              className="px-[22px] pb-5 text-ink-soft text-[14.5px] leading-[1.65]"
+              role="region"
+              hidden={!isOpen}
+            >
+              {renderBlocks(item.body)}
+            </div>
           </article>
         );
       })}
