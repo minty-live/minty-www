@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { navLinks, type NavLink } from "@/config/nav";
@@ -9,6 +9,9 @@ import Container from "@/components/ui/Container";
 import { useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { siteConfig } from "@/config/site";
+import { stripLocale } from "@/i18n/locales";
+import { useLocale } from "@/i18n/LocaleProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 function navLinkClass(variant?: "text" | "primary" | "dark"): string {
   // Every target is at least 44px tall; buttons are radius 12, never pills (Part 14).
@@ -31,7 +34,9 @@ function isActive(pathname: string, link: NavLink): boolean {
 }
 
 export default function Navbar() {
-  const pathname = usePathname();
+  // Compared without its language prefix: /test/pricing is the Pricing page too.
+  const { locales } = useLocale();
+  const pathname = stripLocale(usePathname() ?? "/", locales);
   const visible = navLinks.filter((l) => l.enabled);
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -136,6 +141,7 @@ export default function Navbar() {
               </Link>
             );
           })}
+          <LanguageSwitcher className="contents" linkClassName={navLinkClass("text")} />
         </div>
       </Container>
 
@@ -200,6 +206,12 @@ export default function Navbar() {
                 </div>
               );
             })}
+
+          <LanguageSwitcher
+            className="flex flex-col gap-3"
+            linkClassName="block px-4 py-3 rounded-xl font-semibold text-ink hover:bg-ink/5 transition-colors"
+            onNavigate={() => setIsOpen(false)}
+          />
 
           <div className="flex flex-col gap-3 mt-4">
             <a

@@ -8,6 +8,25 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Every internal link goes through src/i18n/LocaleLink.tsx, which adds the page's language to
+  // the href (2026-12-03), so no component writes a `/${lang}/...` address itself.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/i18n/LocaleLink.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              message: 'Import Link from "@/i18n/LocaleLink", which keeps the page\'s language.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "node_modules/**",

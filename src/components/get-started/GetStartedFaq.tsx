@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
 import { getStartedContent } from "@/config/get-started";
 import { cn } from "@/lib/utils";

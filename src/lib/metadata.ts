@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
  * One page's metadata: its own title, description, canonical and social card. Next replaces a
  * parent's `openGraph` / `twitter` objects rather than merging them, so each page gets the whole
  * card here instead of only the fields that differ - and its canonical and og:url point at
- * ITSELF, never the homepage (which is what the layout's defaults would say).
+ * ITSELF, never the homepage (which is what the root layouts' defaults, RootDocument's rootMetadata, would say).
  */
 export function pageMetadata({
   title,

@@ -34,8 +34,9 @@ animations are Tailwind tokens in the `@theme` block of `src/app/globals.css` (t
 
 |                   |                                                                                                                                                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/`        | routes (one folder per URL), `layout.tsx` with the site metadata                                                                                                                                |
+| `src/app/`        | routes: marketing pages under `[lang]/` (English served un-prefixed), the Legal centre under `(legal)/`; both root layouts render `components/layout/RootDocument.tsx` (site metadata)          |
 | `src/components/` | by page: `landing/`, `pricing/`, `get-started/`, `support/`, `contact/`, `xero/`; shared `layout/` and `ui/`                                                                                    |
+| `src/i18n/`       | the language list, `localizedHref` and `LocaleLink` (docs/features/site.md, "Languages")                                                                                                        |
 | `src/config/`     | page copy and link tables — edit these, not the components                                                                                                                                      |
 | `src/animations/` | GSAP entrance animations                                                                                                                                                                        |
 | `src/lib/`        | `graph-mailer.ts`, `rate-limit.ts`, `contactRules.ts` (the form's rules, shared with the API), `money.ts` (`HKD 280`), `metadata.ts` (each page's title, canonical and social card), `utils.ts` |
@@ -88,7 +89,7 @@ All variables are listed in `.env.example`; the defaults are in `src/config/site
 
 - `WWW_URL` - this site's canonical address (server-side only).
 - `WAITLIST_URL` - despite its name, the **Log In** address, inlined into the browser bundle
-  through `next.config.mjs`'s `env`. It still points at the old app address on purpose: Log
+  through `next.config.ts`'s `env`. It still points at the old app address on purpose: Log
   In moves to `https://my.dailyminty.com/login` with the November launch, not before
   (`docs/features/site.md`).
 - `NEXT_PUBLIC_WAITLIST_FORM_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` - the Join Waitlist form and

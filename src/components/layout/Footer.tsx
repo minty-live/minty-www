@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { getVisibleFooterLinks, type FooterLink } from "@/config/footer";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
 import { getStartedContent } from "@/config/get-started";
 import FadeContent from "@/animations/landing/fadeanim";

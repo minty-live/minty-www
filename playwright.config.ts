@@ -32,6 +32,10 @@ export default defineConfig({
   },
   webServer: {
     command: `npx next dev -p ${PORT}`,
+    // The test-only second language at /test/... (src/i18n/locales.ts), so e2e/locale.spec.ts can
+    // exercise the language prefixes. A dev server you started yourself and that Playwright
+    // reuses needs it too: ENABLE_TEST_LOCALE=1 npx next dev -p 3002.
+    env: { ENABLE_TEST_LOCALE: "1" },
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

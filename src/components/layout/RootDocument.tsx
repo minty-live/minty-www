@@ -3,7 +3,18 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { CURRENCY, PLANS } from "@/config/pricing";
 import ConsentProvider from "@/components/consent/ConsentProvider";
-import "./globals.css";
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { enabledLocales } from "@/i18n/locales";
+import "@/app/globals.css";
+
+/**
+ * The document both root layouts render (2026-12-03): app/[lang]/layout.tsx for the marketing
+ * pages in every language, and app/(legal)/layout.tsx for the English-only Legal centre - and the
+ * 404, app/global-not-found.tsx, which skips layouts and renders this itself. Two root
+ * layouts because the Legal centre has no language segment; moving between them reloads the page,
+ * which is accepted. Everything they share lives here - font, global CSS, metadata defaults,
+ * JSON-LD, cookie consent - so they cannot drift apart.
+ */
 
 // Plus Jakarta Sans, self-hosted through next/font as the three app frontends host Inter
 // (2026-10-12). This replaced a Google Fonts <link>: next/font also generates a metric-matched
@@ -22,7 +33,7 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
-export const metadata: Metadata = {
+export const rootMetadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     default: `${siteConfig.name}`, //  — ${siteConfig.tagline}
@@ -66,14 +77,27 @@ export const metadata: Metadata = {
   category: "business",
 };
 
-export const viewport: Viewport = {
+export const rootViewport: Viewport = {
   // The browser chrome tint on phones: Minty's brand colour (never a button fill, but this is not one).
   width: "device-width",
   initialScale: 1,
   themeColor: "#54D3DA",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootDocument({
+  lang,
+  locale,
+  localized,
+  children,
+}: {
+  /** BCP 47, for <html lang>. */
+  lang: string;
+  /** The URL segment of the page's language. */
+  locale: string;
+  /** False on English-only pages (the Legal centre). */
+  localized: boolean;
+  children: React.ReactNode;
+}) {
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -91,7 +115,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   };
 
   return (
-    <html lang="en" className={`${jakarta.variable} scroll-smooth`}>
+    <html lang={lang} className={`${jakarta.variable} scroll-smooth`}>
+      {/* This IS the root layouts' document, shared from here; the rule only recognises app/layout.tsx. */}
+      {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script
           type="application/ld+json"
@@ -99,8 +125,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
-        {/* The cookie choice (src/lib/consent.ts): banner, Manage cookies, gated embeds. */}
-        <ConsentProvider>{children}</ConsentProvider>
+        <LocaleProvider locale={locale} locales={enabledLocales()} localized={localized}>
+          {/* The cookie choice (src/lib/consent.ts): banner, Manage cookies, gated embeds. One
+              cookie on Path=/, so a choice made on either layout's pages holds on the other's. */}
+          <ConsentProvider>{children}</ConsentProvider>
+        </LocaleProvider>
       </body>
     </html>
   );
