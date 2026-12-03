@@ -31,6 +31,33 @@ itself (`FaqCategories`, inside a Suspense boundary).
 
 The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the hero art.
 
+### What a crawler reads (2026-12-03)
+
+Search engines and AI crawlers that run no JavaScript (GPTBot, OAI-SearchBot, ClaudeBot,
+PerplexityBot) read only the HTML the server sends. `npm run crawl:check`
+(`scripts/crawl-check.mjs`) fetches every sitemap page from a **production** build with a plain
+HTTP request and checks:
+
+- one `<h1>` per page;
+- on `/resources/faq`, every FAQ question and its whole answer (each paragraph, list item and
+  roles-table row);
+- on `/resources/xero-integration`, the Xero FAQ's questions and answers and every guide step body.
+
+The expected words are read from `src/config/*.ts`, the same config the pages render from.
+`<script>` is removed first (the RSC payload and JSON-LD carry the same words, but they are not
+page text). Run `npm run build` first: the script starts `next start` itself on 3100, or reads
+`CRAWL_BASE_URL` if a server is already up. It is not a Playwright spec, because `next dev`
+renders every request and hides the static-build problem. CI runs it in its own workflow,
+`.github/workflows/crawl-check.yml` (never `ci.yml`, see `preview.yml`).
+
+Baseline on 2026-12-03: FAQ questions 5/22, FAQ answers 0/22, Xero guide steps 0/8. The FAQ page's
+static HTML held only a Suspense fallback, and closed accordion rows were not rendered at all.
+
+**Known and accepted:** `AnimatedContent` and `FadeContent` (`src/animations/landing/`) start
+every section with inline `visibility: hidden` until GSAP runs. The words are in the HTML, so
+crawlers read them, but a visitor without JavaScript sees blank sections. Left as it is (no
+redesign); the crawler check reads text whatever its visibility.
+
 ## Links
 
 All in `src/config/site.ts`:
@@ -175,7 +202,8 @@ format, and refuses `$`/`HK$`.
   tap target is at least 44×44.
 
 There are no unit tests. CI runs type-check, lint, `format:check` (Prettier, the app frontends'
-settings), a production build and the e2e specs through the shared `next-web.yml@v1`.
+settings), a production build and the e2e specs through the shared `next-web.yml@v1`, and
+`npm run crawl:check` against a production build in `crawl-check.yml` (above).
 
 ## Open items
 

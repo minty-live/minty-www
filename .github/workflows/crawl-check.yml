@@ -1,0 +1,33 @@
+# What a crawler without JavaScript receives: build, start the production server and read every
+# page's raw HTML (scripts/crawl-check.mjs, docs/features/site.md "The crawler check").
+#
+# Its own file, never ci.yml: a second job there would add a second "check / check" run, the name
+# Vercel's production check is bound to (see preview.yml). For the same reason the job is not
+# called `check`. Same triggers as ci.yml.
+#
+# Node 24: the script reads src/config/*.ts directly, which needs Node's built-in type stripping
+# and module.registerHooks.
+name: crawl-check
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  crawl:
+    name: crawl
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run crawl:check
