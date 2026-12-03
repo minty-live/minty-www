@@ -32,8 +32,15 @@ const nextConfig: NextConfig = {
   images: { formats: ["image/avif", "image/webp"] },
   compress: true,
   poweredByHeader: false,
-  // `next upgrade --agent` reads this: security releases only (2026-11-23, 16.4.3 -> 16.4.6).
-  experimental: { agentUpgrade: "security" },
+  experimental: {
+    // `next upgrade --agent` reads this: security releases only (2026-11-23, 16.4.3 -> 16.4.6).
+    agentUpgrade: "security",
+    // EXPERIMENTAL in 16.4.6 (owner's go-ahead, 2026-12-03): app/global-not-found.tsx, the 404
+    // for every unmatched address. Without it the root layout under app/[lang] makes the 404 an
+    // empty document filled in by JavaScript. On a Next.js upgrade, check the flag still exists
+    // and that /no-such-page still returns 404 with the page in its HTML (e2e/locale.spec.ts).
+    globalNotFound: true,
+  },
 
   // Languages (2026-12-03, docs/features/site.md "Languages"). English has no prefix of its own:
   // /en/... is a permanent redirect to the same address without it, so there is never a second
@@ -49,7 +56,7 @@ const nextConfig: NextConfig = {
   // these run only once nothing on disk answered, so /legal/*, /api/*, /_next/*, sitemap.xml,
   // robots.txt and every file in public/ are never rewritten, and before dynamic routes, so /pricing
   // is not taken for a language called "pricing". An address that names no language - /xx/pricing
-  // - becomes /en/xx/pricing and meets the catch-all 404 (app/[lang]/[...rest]). The rewrite is
+  // - becomes /en/xx/pricing, which no route answers: app/global-not-found.tsx. The rewrite is
   // internal and redirects are not run again on it, so it cannot loop with the /en redirect.
   async rewrites() {
     return {

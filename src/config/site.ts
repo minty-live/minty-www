@@ -7,7 +7,7 @@ export const siteConfig = {
   // This site's own address: the canonical tag, og:url, robots.txt's sitemap line and every
   // sitemap.xml entry. www, not the apex - dailyminty.com is attached to the same Vercel
   // project as a redirect to www.dailyminty.com, so the apex would make all of the above point
-  // at a redirect. Read server-side only (layout.tsx, robots.ts, sitemap.ts), so it needs no
+  // at a redirect. Read server-side only (components/layout/RootDocument.tsx, robots.ts, sitemap.ts), so it needs no
   // NEXT_PUBLIC_ prefix.
   url: process.env.WWW_URL || "https://www.dailyminty.com",
   // Read in client components, so next.config.ts's `env` inlines it - without that entry an

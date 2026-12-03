@@ -9,10 +9,11 @@ import "@/app/globals.css";
 
 /**
  * The document both root layouts render (2026-12-03): app/[lang]/layout.tsx for the marketing
- * pages in every language, and app/(legal)/layout.tsx for the English-only Legal centre. Two root
+ * pages in every language, and app/(legal)/layout.tsx for the English-only Legal centre - and the
+ * 404, app/global-not-found.tsx, which skips layouts and renders this itself. Two root
  * layouts because the Legal centre has no language segment; moving between them reloads the page,
  * which is accepted. Everything they share lives here - font, global CSS, metadata defaults,
- * JSON-LD, cookie consent - so the two cannot drift apart.
+ * JSON-LD, cookie consent - so they cannot drift apart.
  */
 
 // Plus Jakarta Sans, self-hosted through next/font as the three app frontends host Inter
@@ -115,7 +116,7 @@ export default function RootDocument({
 
   return (
     <html lang={lang} className={`${jakarta.variable} scroll-smooth`}>
-      {/* This IS the root layouts' document, shared from here; the rule only knows app/layout. */}
+      {/* This IS the root layouts' document, shared from here; the rule only recognises app/layout.tsx. */}
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
         <script

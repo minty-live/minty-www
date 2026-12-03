@@ -98,12 +98,28 @@ a translation does.
 - Never set it in production.
 - A build without it has no `/test` page (check the `next build` route list).
 
-**The 404.** Un-prefixed unknown paths and unknown languages reach `app/[lang]/[...rest]`, which
-calls `notFound()`. That gives HTTP 404 and `app/[lang]/not-found.tsx`. With the root layout under a
-dynamic segment, Next 16.4 sends that page as an empty document that the browser fills in
-(`<html id="__next_error__">`). It looks the same as before with JavaScript, and is blank without
-it. The fix is Next's `global-not-found.js`, which needs `experimental.globalNotFound`. That flag is
-not on: it waits for the owner's decision.
+**The 404** is `app/global-not-found.tsx`, for every address no route answers:
+
+- an unknown path (`/no-such-page`, rewritten to `/en/no-such-page`);
+- an unknown language (`/xx/pricing`);
+- `/<segment>/legal/...`.
+
+It returns HTTP 404 with the whole page in the server's HTML. It skips every layout, so it renders
+`RootDocument` itself: same font, CSS, metadata defaults and cookie consent as every other page.
+
+> **Experimental flag on: `experimental.globalNotFound` (`next.config.ts`, owner, 2026-12-03).**
+> Next 16.4.6 still marks `global-not-found.js` experimental. It is on because, with the root
+> layout under a dynamic segment (`app/[lang]`), a plain `not-found.tsx` reached the browser as an
+> empty `<html id="__next_error__">` that JavaScript filled in: blank without it. That was a step
+> back from a single root layout.
+>
+> **On every Next.js upgrade, check that:**
+>
+> - the flag still exists, or has become a stable convention, and the docs in
+>   `node_modules/next/dist/docs` still describe it;
+> - `/no-such-page` and `/xx/pricing` return 404 with "Return to Home" in the raw HTML.
+>
+> `e2e/locale.spec.ts` asserts both.
 
 `next.config.mjs` became `next.config.ts` on 2026-12-03, so it can import the language list.
 

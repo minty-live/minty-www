@@ -38,7 +38,7 @@ export const TEST_LOCALE_VARIABLE = "ENABLE_TEST_LOCALE";
  * is the English content, so it must never be published: off unless ENABLE_TEST_LOCALE=1 (local
  * work and the e2e run, playwright.config.ts).
  */
-export const TEST_LOCALE: Locale = {
+const TEST_LOCALE: Locale = {
   segment: "test",
   lang: "en-x-test",
   ogLocale: "en_US",
@@ -46,7 +46,7 @@ export const TEST_LOCALE: Locale = {
   enabled: false,
 };
 
-export const locales: Locale[] = [
+const locales: Locale[] = [
   { segment: DEFAULT_LOCALE, lang: "en", ogLocale: "en_US", name: "English", enabled: true },
 ];
 
@@ -61,7 +61,7 @@ export function enabledLocales(): Locale[] {
 }
 
 /** The leading segment of a path, if it names a language in `list`. */
-export function localeOfPath(path: string, list: Locale[]): Locale | undefined {
+function localeOfPath(path: string, list: Locale[]): Locale | undefined {
   const first = path.split("/")[1] ?? "";
   return list.find((l) => l.segment === first);
 }

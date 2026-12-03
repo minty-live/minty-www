@@ -43,6 +43,17 @@ test.describe("addresses", () => {
       await expect(page.getByRole("heading", { level: 1, name: "404" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Return to Home" })).toBeVisible();
     });
+
+    // The page is in the server's HTML, not filled in by JavaScript (app/global-not-found.tsx,
+    // experimental.globalNotFound): no empty __next_error__ document.
+    test(`${path} sends its 404 page whole, without JavaScript`, async ({ request }) => {
+      const res = await request.get(path);
+      expect(res.status()).toBe(404);
+      const html = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, "");
+      expect(html).not.toContain("__next_error__");
+      expect(html).toContain('<html lang="en"');
+      expect(html).toContain("Return to Home");
+    });
   }
 
   test("what is outside the languages answers as before", async ({ request }) => {

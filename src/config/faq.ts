@@ -8,7 +8,7 @@ export type ListItem = string | { strong: string; text: string };
 // The roles table's columns, in order: the table (FaqAccordion) and the FAQPage JSON-LD's
 // one-sentence-per-row text (src/lib/faqJsonLd.ts) both read it.
 export const ROLES = ["CASHIER", "SHOP MANAGER", "ACCOUNTANT", "ADMIN"] as const;
-export type Role = (typeof ROLES)[number];
+type Role = (typeof ROLES)[number];
 
 // One row of the roles table.
 export type PermissionRow = {
