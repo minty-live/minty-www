@@ -82,6 +82,9 @@ export const rootViewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#54D3DA",
+  // Light only (owner, 2026-12-04): the apps follow a dark device, the marketing site keeps its
+  // own warm palette - "only light" also stops browsers that darken sites on their own.
+  colorScheme: "only light",
 };
 
 export default function RootDocument({

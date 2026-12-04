@@ -75,3 +75,11 @@ test("names Daily Minty Limited as the operator and links every legal document",
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/Olive|K11/i);
 });
+
+// Light only (owner, 2026-12-04): the apps follow a dark device from launch, the marketing site
+// keeps its own warm palette and says so, so a browser that darkens sites on its own (Chrome's
+// auto-dark, Samsung Internet) leaves it alone instead of half-inverting the art.
+test("declares itself light-only to browsers that darken sites", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", "only light");
+});
