@@ -1,39 +1,80 @@
 import { test, expect } from "@playwright/test";
 import { siteConfig } from "../src/config/site";
+import { localizedHref, publishedLocales } from "../src/i18n/locales";
+import { languageAlternates, localeUrl } from "../src/i18n/alternates";
 
 // Every page names itself to search engines: its own <title>, its own description and a
 // canonical that points at ITSELF. Four pages were client components, which cannot export
 // metadata, so they inherited the layout's - "Daily Minty", and a canonical pointing at the
 // homepage, which tells Google they are duplicates of it.
 
-const PAGES: { path: string; title: string }[] = [
-  { path: "/", title: "Daily Minty" },
-  { path: "/pricing", title: "Pricing | Daily Minty" },
-  { path: "/resources/learning", title: "Learning | Daily Minty" },
-  { path: "/resources/faq", title: "FAQ | Daily Minty" },
-  { path: "/resources/contact", title: "Contact | Daily Minty" },
-  { path: "/resources/xero-integration", title: "Xero Integration | Daily Minty" },
+// Since 2026-12-07 in every published language: the title and description are that language's,
+// the canonical is that language's own address, og:locale is its own, and hreflang lists every
+// language plus x-default - the same set on each copy (src/lib/metadata.ts).
+
+type Dictionary = typeof import("../src/content/en").default;
+type Section = "home" | "pricing" | "learning" | "faq" | "contact" | "xero";
+
+const PAGES: { path: string; section: Section }[] = [
+  { path: "/", section: "home" },
+  { path: "/pricing", section: "pricing" },
+  { path: "/resources/learning", section: "learning" },
+  { path: "/resources/faq", section: "faq" },
+  { path: "/resources/contact", section: "contact" },
+  { path: "/resources/xero-integration", section: "xero" },
 ];
 
-const descriptions = new Map<string, string>();
-
-for (const { path, title } of PAGES) {
-  test(`${path} has its own title, description and canonical`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page).toHaveTitle(title);
-
-    const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-    expect(canonical).toBe(path === "/" ? siteConfig.url : `${siteConfig.url}${path}`);
-    expect(await page.locator('meta[property="og:url"]').getAttribute("content")).toBe(canonical);
-
-    const description = await page.locator('meta[name="description"]').getAttribute("content");
-    expect(description, "a description").toBeTruthy();
-    for (const [other, seen] of descriptions) {
-      expect(description, `same description as ${other}`).not.toBe(seen);
-    }
-    descriptions.set(path, description!);
-  });
+/** A language's text, by its folder: a new language needs no change here. */
+async function dictionary(segment: string): Promise<Dictionary> {
+  const loaded = await import(`../src/content/${segment}/index`);
+  // Playwright compiles the spec to CommonJS, which can wrap the module's default once more.
+  return loaded.default?.default ?? loaded.default;
 }
+
+for (const locale of publishedLocales()) {
+  const descriptions = new Map<string, string>();
+
+  for (const { path, section } of PAGES) {
+    const address = localizedHref(path, locale.segment);
+
+    test(`${address} has its own title, description, canonical and languages`, async ({ page }) => {
+      const t = await dictionary(locale.segment);
+      await page.goto(address);
+      const meta = t[section].meta;
+      // The pricing description fills in prices; the title never does.
+      await expect(page).toHaveTitle(path === "/" ? meta.title : `${meta.title} | Daily Minty`);
+      await expect(page.locator("html")).toHaveAttribute("lang", locale.lang);
+
+      const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
+      expect(canonical).toBe(localeUrl(path, locale.segment));
+      expect(await page.locator('meta[property="og:url"]').getAttribute("content")).toBe(canonical);
+      expect(await page.locator('meta[property="og:locale"]').getAttribute("content")).toBe(
+        locale.ogLocale,
+      );
+
+      const hreflang = await page
+        .locator("link[rel=alternate][hreflang]")
+        .evaluateAll((els) =>
+          els.map((el) => [el.getAttribute("hreflang"), el.getAttribute("href")]),
+        );
+      expect(Object.fromEntries(hreflang)).toEqual(languageAlternates(path));
+
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description, "a description").toBeTruthy();
+      expect(description).not.toContain("{");
+      for (const [other, seen] of descriptions) {
+        expect(description, `same description as ${other}`).not.toBe(seen);
+      }
+      descriptions.set(path, description!);
+    });
+  }
+}
+
+test("the Legal centre is English only: no other languages listed", async ({ page }) => {
+  await page.goto("/legal/terms");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator("link[rel=alternate][hreflang]")).toHaveCount(0);
+});
 
 // The operator is Daily Minty Limited (since 2026-11-09): the footer's copyright, the page
 // metadata and the JSON-LD publisher all name it, and nothing names the old operator. The

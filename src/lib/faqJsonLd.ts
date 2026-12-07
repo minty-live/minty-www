@@ -29,10 +29,12 @@ function answerText(item: FaqItem): string {
   return item.body.flatMap(blockText).join(" ");
 }
 
-export function faqPageJsonLd(items: FaqItem[]) {
+/** `lang`: the page's BCP 47 code (zh-HK), as its <html lang>. */
+export function faqPageJsonLd(items: FaqItem[], lang: string) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    inLanguage: lang,
     mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,

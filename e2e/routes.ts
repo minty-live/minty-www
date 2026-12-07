@@ -5,13 +5,25 @@ import { navLinks } from "../src/config/nav";
 import { getVisibleFooterLinks } from "../src/config/footer";
 import sitemap from "../src/app/sitemap";
 import { siteConfig } from "../src/config/site";
+import { localizedHref, publishedLocales } from "../src/i18n/locales";
 
 function internal(href: string): boolean {
   return href.startsWith("/") && !href.startsWith("//");
 }
 
-/** Every internal path the navbar and footer link to (children included). */
+/** Every internal path the navbar and footer link to (children included), in every language. */
 export function linkedPaths(): string[] {
+  return [
+    ...new Set(
+      englishLinkedPaths().flatMap((path) =>
+        publishedLocales().map((l) => localizedHref(path, l.segment)),
+      ),
+    ),
+  ];
+}
+
+/** The same, as the config writes them: un-prefixed. */
+function englishLinkedPaths(): string[] {
   const out = new Set<string>();
   for (const link of navLinks) {
     if (!link.enabled) continue;

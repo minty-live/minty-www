@@ -115,6 +115,7 @@ export default function RootDocument({
     "@type": "SoftwareApplication",
     name: siteConfig.name,
     description: dictionary.shared.site.description,
+    inLanguage: lang,
     url: siteConfig.url,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",

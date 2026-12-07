@@ -47,9 +47,23 @@ The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the 
 
 ### Languages (2026-12-03)
 
-English and, since 2026-12-07, Traditional Chinese for Hong Kong (`zh-hk`). Each page's canonical
-and `og:locale` are its own language's. `hreflang`, per-language sitemap entries and the
-per-language crawler check come with work order Phase 4.
+English and, since 2026-12-07, Traditional Chinese for Hong Kong (`zh-hk`).
+
+**What search engines are told** (2026-12-07, `src/lib/metadata.ts`, `src/i18n/alternates.ts`,
+`src/app/sitemap.ts`). Every marketing page, in every language, has:
+
+- its own canonical, in its own language (`https://www.dailyminty.com/zh-hk/pricing`);
+- `hreflang` for every published language plus `x-default` at the English address: the same
+  set on each language's copy;
+- `og:locale` (its own) and `og:locale:alternate` (the others);
+- `<html lang>` and JSON-LD `inLanguage` (`SoftwareApplication`, and `FAQPage` on the FAQ) with
+  its language code;
+- its title and description in its language.
+
+The sitemap lists each page once per language, each with all languages as alternates. The Legal
+centre is English only: one entry each, no `hreflang`. "Published" languages are the enabled
+ones minus the test-only language, which is never in `hreflang` or the sitemap
+(`publishedLocales()`). `robots.txt` is unchanged.
 
 **The list.** `src/i18n/locales.ts` is the one list of languages. Routing (`next.config.ts`), the
 static params (`app/[lang]/layout.tsx`), links, the switcher and the tests all read it. Each entry
@@ -209,14 +223,21 @@ Notes on `zh-hk`:
 Search engines and AI crawlers that run no JavaScript (GPTBot, OAI-SearchBot, ClaudeBot,
 PerplexityBot) read only the HTML the server sends. `npm run crawl:check`
 (`scripts/crawl-check.mjs`) fetches every sitemap page from a **production** build with a plain
-HTTP request and checks:
+HTTP request and checks, for every page in every published language (since 2026-12-07):
 
 - one `<h1>` per page;
+- `<html lang>` is the page's language;
+- exactly one canonical, the page's own address;
+- `hreflang` for every published language plus `x-default`, the same on each copy (none on the
+  Legal centre);
 - on `/resources/faq`, every FAQ question and its whole answer (each paragraph, list item and
-  roles-table row);
-- on `/resources/xero-integration`, the Xero FAQ's questions and answers and every guide step body.
+  roles-table row), in that language;
+- on `/resources/xero-integration`, the Xero FAQ's questions and answers and every guide step body,
+  in that language;
+- on a non-English FAQ, none of three English answers (no English left behind).
 
-The expected words are read from `src/config/*.ts`, the same config the pages render from.
+The expected words are read from `src/content/<lang>` through the `src/config/*.ts` builders, the
+same the pages render from.
 `<script>` is removed first (the RSC payload and JSON-LD carry the same words, but they are not
 page text). Run `npm run build` first: the script starts `next start` itself on 3100, or reads
 `CRAWL_BASE_URL` if a server is already up. It is not a Playwright spec, because `next dev`
@@ -375,11 +396,15 @@ format, and refuses `$`/`HK$`.
   `e2e/consent-cookie.ts` seeds a choice for specs that need YouTube allowed (`learning`).
 - `locale`: the `/en` redirects (308) and no loop; the 404s; that `/legal`, the sitemap, robots,
   the API and `public/` answer as before; the test language's pages, links and switcher (desktop
-  and phone); and a cookie choice holding across the two root layouts.
+  and phone); a cookie choice holding across the two root layouts; the zh-hk pages (language,
+  canonical, links, switcher, FAQ deep link, the contact form in Chinese); the contact API's codes.
 - `faq`: the tabs, the deep link by id, by English question and by an unknown value, the
   JSON-LD, and an answer from every tab in the server's HTML fetched without JavaScript.
 - `contact`: see the contact doc.
-- `metadata`.
+- `metadata`: every page in every published language - its title and description, `<html lang>`,
+  canonical, `og:locale` and the `hreflang` set; none on the Legal centre.
+- `pages` and `links` run over every language's addresses (`e2e/routes.ts`), and the sitemap
+  must list each page in each published language and never the test language.
 - `pricing`.
 - `responsive`: at 360, 768 and 1440, no sideways scroll and no text under 12px; at 360, every
   tap target is at least 44×44.

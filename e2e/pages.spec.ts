@@ -9,7 +9,8 @@ for (const path of publicPaths()) {
     const response = await page.goto(path);
     expect(response?.status(), `GET ${path}`).toBe(200);
 
-    await expect(page.locator('nav[aria-label="Primary"]')).toBeVisible();
+    // The first navigation is the navbar (its label is in the page's language).
+    await expect(page.getByRole("navigation").first()).toBeVisible();
     await expect(page.locator("footer")).toBeVisible();
 
     const h1 = page.locator("h1").first();

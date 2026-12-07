@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { publicPaths } from "./routes";
+import { localizedHref, publishedLocales } from "../src/i18n/locales";
 
 // Every internal link on every page resolves. Pins the fact that nothing links
 // to a route before that route is removed, and that nothing links to a page
@@ -42,7 +43,12 @@ test("sitemap.xml and robots.txt are served and agree", async ({ request }) => {
     "/resources/xero-integration",
     "/resources/contact",
   ];
-  for (const path of expected) {
-    expect(xml, `sitemap lists ${path}`).toContain(`${path}</loc>`);
+  for (const l of publishedLocales()) {
+    for (const path of expected) {
+      const address = localizedHref(path, l.segment);
+      expect(xml, `sitemap lists ${address}`).toContain(`${address}</loc>`);
+    }
   }
+  // The test-only language is never published.
+  expect(xml).not.toContain("/test");
 });

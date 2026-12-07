@@ -31,7 +31,9 @@ export default async function FAQPage({ params }: Props) {
       {/* Rendered here, by the server, from the same faqItems the list shows. */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(faqItems(t))) }}
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript(faqPageJsonLd(faqItems(t), localeBySegment(lang).lang)),
+        }}
       />
       <Navbar />
       <main>

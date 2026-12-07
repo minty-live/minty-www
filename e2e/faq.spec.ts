@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { landingFaq } from "../src/config/faq";
+import { faqItems } from "../src/config/faq";
+import en from "../src/content/en";
+
+// The FAQ as the English page shows it (src/config/faq.ts with src/content/en).
+const landingFaq = faqItems(en);
 
 // /resources/faq: three tabs, and a deep link `?faqId=` that opens the tab holding that question with
 // the question expanded. The value is the item's id, or (links made before 2026-12-03) the English

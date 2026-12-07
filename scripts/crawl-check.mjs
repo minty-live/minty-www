@@ -9,9 +9,15 @@
 // static build leaves as an empty Suspense fallback looks complete there - which is why this is a
 // script and not a Playwright spec (playwright.config.ts starts `next dev`).
 //
-// The expected text is read from the same dictionary and builders the pages render from
-// (src/content/en, src/config/*.ts), so it cannot drift from the site. Node 24 strips the TypeScript types itself; the resolve hook below
-// only supplies what Next's bundler normally does: the `@/` alias and extensionless imports.
+// Every page in the sitemap, so every published language (2026-12-07). Each page must have:
+// one <h1>; <html lang> = its language; one canonical, itself; hreflang for every published
+// language plus x-default (none on the English-only Legal centre); its FAQ and Xero guide text
+// in its own language; and, on a non-English FAQ, none of the English answers.
+//
+// The expected text is read from the same dictionaries and builders the pages render from
+// (src/content/<lang>, src/config/*.ts), so it cannot drift from the site. Node 24 strips the
+// TypeScript types itself; the resolve hook below only supplies what Next's bundler normally
+// does: the `@/` alias and extensionless imports.
 //
 // <script> and <style> are removed before matching: the RSC payload and the JSON-LD both carry the
 // same words, and neither is page text. Inline `visibility: hidden` and the `hidden` attribute are
@@ -42,14 +48,23 @@ registerHooks({
 });
 
 const load = (file) => import(pathToFileURL(path.join(ROOT, file)).href);
-// The English text (src/content/en), through the same builders the pages use.
-const { default: en } = await load("src/content/en/index.ts");
+// Every published language's text (src/content/<segment>), through the same builders the pages
+// use, and the same language list and hreflang the pages are built from.
 const { faqItems } = await load("src/config/faq.ts");
 const { getStartedContent: buildGetStarted } = await load("src/config/get-started.ts");
-const landingFaq = faqItems(en);
-const getStartedContent = buildGetStarted(en);
 const { siteConfig } = await load("src/config/site.ts");
 const { default: sitemap } = await load("src/app/sitemap.ts");
+const { DEFAULT_LOCALE, publishedLocales } = await load("src/i18n/locales.ts");
+const { languageAlternates, localeUrl } = await load("src/i18n/alternates.ts");
+const LOCALES = publishedLocales();
+const dictionaries = Object.fromEntries(
+  await Promise.all(
+    LOCALES.map(async (l) => [
+      l.segment,
+      (await load(`src/content/${l.segment}/index.ts`)).default,
+    ]),
+  ),
+);
 
 // ---------------------------------------------------------------------------------------------
 // What each page must carry
@@ -75,25 +90,37 @@ function answerPieces(blocks) {
   });
 }
 
-const { faqBox } = getStartedContent.faqSection;
-const { xeroGuide } = getStartedContent;
-
 /**
- * path -> { check name -> expected items }. An item is a string, or an array of strings that must
- * ALL be found (a FAQ answer's pieces: the roles table puts its ticks between row names, so the
- * pieces are not one run of text). Pages not listed are checked for an <h1> only.
+ * A language's path -> { check name -> expected items }. An item is a string, or an array of
+ * strings that must ALL be found (a FAQ answer's pieces: the roles table puts its ticks between
+ * row names, so the pieces are not one run of text). Pages not listed are checked for an <h1>
+ * and their language signals only.
  */
-const EXPECTED = {
-  "/resources/faq": {
-    "FAQ questions": landingFaq.map((item) => item.question),
-    "FAQ answers": landingFaq.map((item) => answerPieces(item.body)),
-  },
-  "/resources/xero-integration": {
-    "FAQ questions": faqBox.items.map((item) => item.question),
-    "FAQ answers": faqBox.items.map((item) => item.answer),
-    "Xero guide steps": xeroGuide.items.flatMap((item) => item.answer),
-  },
-};
+function expectedFor(t) {
+  const faq = faqItems(t);
+  const { faqSection, xeroGuide } = buildGetStarted(t);
+  return {
+    "/resources/faq": {
+      "FAQ questions": faq.map((item) => item.question),
+      "FAQ answers": faq.map((item) => answerPieces(item.body)),
+    },
+    "/resources/xero-integration": {
+      "FAQ questions": faqSection.faqBox.items.map((item) => item.question),
+      "FAQ answers": faqSection.faqBox.items.map((item) => item.answer),
+      "Xero guide steps": xeroGuide.items.flatMap((item) => item.answer),
+    },
+  };
+}
+const EXPECTED = Object.fromEntries(
+  LOCALES.map((l) => [l.segment, expectedFor(dictionaries[l.segment])]),
+);
+
+// On a page in another language no English answer may be left: three English answers' openings
+// (long enough to be unmistakable) must not be in its HTML.
+const ENGLISH_OPENINGS = faqItems(dictionaries[DEFAULT_LOCALE])
+  .filter((item) => item.body[0]?.type === "p" && item.body[0].text.length > 60)
+  .slice(0, 3)
+  .map((item) => item.body[0].text.slice(0, 60));
 
 // ---------------------------------------------------------------------------------------------
 // Reading the HTML
@@ -165,34 +192,97 @@ async function startServer() {
 const external = process.env.CRAWL_BASE_URL?.replace(/\/$/, "");
 const server = external ? { base: external, stop: () => {} } : await startServer();
 
-const paths = sitemap().map((entry) => entry.url.replace(siteConfig.url, "") || "/");
+/** A sitemap address -> its language, its path without the language, and whether it has others. */
+function pageOf(url) {
+  const address = url.replace(siteConfig.url, "") || "/";
+  const first = address.split("/")[1];
+  const other = LOCALES.find((l) => l.segment !== DEFAULT_LOCALE && l.segment === first);
+  const locale = other ?? LOCALES.find((l) => l.segment === DEFAULT_LOCALE);
+  const pagePath = other ? address.slice(first.length + 1) || "/" : address;
+  // The sitemap lists alternates for exactly the pages that exist in every language.
+  return { address, locale, pagePath };
+}
+
+/** <link> tags as attribute maps (React writes hrefLang; HTML does not care about case). */
+function links(html, rel) {
+  return [...html.matchAll(/<link\b([^>]*)>/gi)]
+    .map((m) =>
+      Object.fromEntries(
+        [...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map((a) => [a[1].toLowerCase(), decode(a[2])]),
+      ),
+    )
+    .filter((a) => a.rel === rel);
+}
+
+const entries = sitemap().map((entry) => ({ ...pageOf(entry.url), localized: !!entry.alternates }));
 const totals = {};
 let failed = false;
+const report = (ok, label) => {
+  if (!ok) failed = true;
+  console.log(`  ${ok ? "ok  " : "FAIL"} ${label}`);
+};
 
 try {
-  for (const pagePath of paths) {
-    const res = await fetch(server.base + pagePath, { headers: { "user-agent": "crawl-check" } });
-    const html = withoutScripts(await res.text());
+  for (const { address, locale, pagePath, localized } of entries) {
+    const res = await fetch(server.base + address, { headers: { "user-agent": "crawl-check" } });
+    const raw = await res.text();
+    const head = raw.slice(0, raw.indexOf("</head>"));
+    const html = withoutScripts(raw);
     const body = squash(textOf(html));
+
+    console.log(`\n${address}  [${res.status}]`);
 
     const h1s = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)]
       .map((m) => textOf(m[1]).replace(/\s+/g, " ").trim())
       .filter(Boolean);
-    const h1ok = res.status === 200 && h1s.length === 1;
-    if (!h1ok) failed = true;
-
-    console.log(`\n${pagePath}  [${res.status}]`);
-    console.log(
-      `  ${h1ok ? "ok  " : "FAIL"} <h1>: ${h1s.length ? h1s.map((h) => `"${h}"`).join(", ") : "none"}`,
+    report(
+      res.status === 200 && h1s.length === 1,
+      `<h1>: ${h1s.length ? h1s.map((h) => `"${h}"`).join(", ") : "none"}`,
     );
 
-    for (const [name, wanted] of Object.entries(EXPECTED[pagePath] ?? {})) {
+    // The page's language, its own address, and (where it has them) its other languages.
+    const lang = /<html\b[^>]*\blang="([^"]*)"/i.exec(raw)?.[1];
+    report(lang === locale.lang, `<html lang="${lang}">, expected "${locale.lang}"`);
+
+    const canonicals = links(head, "canonical").map((l) => l.href);
+    const own = localeUrl(pagePath, locale.segment);
+    report(
+      canonicals.length === 1 && canonicals[0] === own,
+      `one canonical, itself: ${canonicals.join(", ") || "none"}`,
+    );
+
+    const hreflang = Object.fromEntries(
+      links(head, "alternate")
+        .filter((l) => l.hreflang)
+        .map((l) => [l.hreflang, l.href]),
+    );
+    const wantedLangs = localized ? languageAlternates(pagePath) : {};
+    const same =
+      JSON.stringify(Object.entries(hreflang).sort()) ===
+      JSON.stringify(Object.entries(wantedLangs).sort());
+    report(
+      same,
+      localized
+        ? `hreflang: ${Object.keys(hreflang).join(", ") || "none"} (every language and x-default, the same on each copy)`
+        : `no hreflang (English only): ${Object.keys(hreflang).join(", ") || "none"}`,
+    );
+
+    if (locale.segment !== DEFAULT_LOCALE && pagePath === "/resources/faq") {
+      const leaked = ENGLISH_OPENINGS.filter((text) => body.includes(squash(text)));
+      report(
+        leaked.length === 0,
+        `no English answer: ${leaked.length} of ${ENGLISH_OPENINGS.length} found`,
+      );
+    }
+
+    for (const [name, wanted] of Object.entries(EXPECTED[locale.segment][pagePath] ?? {})) {
       const has = (text) => body.includes(squash(decode(text)));
       const missing = wanted.filter((item) => ![item].flat().every(has));
       const found = wanted.length - missing.length;
-      totals[name] = totals[name] ?? { found: 0, of: 0 };
-      totals[name].found += found;
-      totals[name].of += wanted.length;
+      const key = `${name} (${locale.segment})`;
+      totals[key] = totals[key] ?? { found: 0, of: 0 };
+      totals[key].found += found;
+      totals[key].of += wanted.length;
       if (missing.length) failed = true;
       console.log(`  ${missing.length ? "FAIL" : "ok  "} ${name}: ${found}/${wanted.length}`);
       for (const item of missing.slice(0, 3)) {

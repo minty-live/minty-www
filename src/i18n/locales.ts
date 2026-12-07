@@ -64,6 +64,14 @@ export function enabledLocales(): Locale[] {
   return testLocaleOn() ? [...list, { ...TEST_LOCALE, enabled: true }] : list;
 }
 
+/**
+ * The languages search engines are told about: hreflang, the sitemap, og:locale:alternate. Never
+ * the test-only language, which is English under another name.
+ */
+export function publishedLocales(): Locale[] {
+  return enabledLocales().filter((l) => l.segment !== TEST_LOCALE_SEGMENT);
+}
+
 /** An enabled language by its URL segment; English when the segment is not one. Server only. */
 export function localeBySegment(segment: string): Locale {
   const list = enabledLocales();
