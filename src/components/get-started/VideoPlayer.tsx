@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import Icon from "@/components/ui/Icon";
 import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
 import YouTubeGate from "@/components/consent/YouTubeGate";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { fmt } from "@/i18n/format";
 
 /** Pull the video id out of any YouTube URL form. */
 function youtubeId(videoUrl: string): string {
@@ -80,6 +82,7 @@ export default function VideoPlayer({
   className,
 }: VideoPlayerProps) {
   const [uncontrolledPlaying, setUncontrolledPlaying] = useState(false);
+  const t = useDict().shared.video;
   const isControlled = controlledPlaying !== undefined;
   const isPlaying = isControlled ? controlledPlaying : uncontrolledPlaying;
 
@@ -176,7 +179,7 @@ export default function VideoPlayer({
               }, 100);
             }
           }}
-          aria-label={`Play: ${title}`}
+          aria-label={fmt(t.play, { title })}
           className={cn(
             "relative w-full rounded-2xl overflow-hidden cursor-pointer group shadow-xs block border-0 p-0",
             posterAspect,
@@ -251,10 +254,10 @@ export default function VideoPlayer({
           type="button"
           onClick={unmute}
           className="absolute top-3 left-3 z-20 flex min-h-11 items-center gap-1.5 rounded-xl bg-black/70 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-xs transition-colors hover:bg-black/85"
-          aria-label="Turn on sound"
+          aria-label={t.turnOnSound}
         >
           <Icon name="volume_off" width={16} height={16} />
-          Tap for sound
+          {t.tapForSound}
         </button>
       )}
 
@@ -263,7 +266,7 @@ export default function VideoPlayer({
           type="button"
           onClick={() => setPlaying(false)}
           className="absolute top-2 right-2 z-20 w-11 h-11 bg-black/60 text-white/90 hover:bg-black/80 rounded-full flex items-center justify-center transition-colors duration-150 text-sm font-bold"
-          aria-label="Close video"
+          aria-label={t.close}
         >
           ✕
         </button>

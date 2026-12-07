@@ -1,7 +1,14 @@
+"use client";
+
+// A client component (2026-12-03) so it reads the page's language and text from context: it is
+// on every page, the Legal centre's included, which has no language segment to read on the server.
 import Link from "@/i18n/LocaleLink";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
-import { getVisibleFooterLinks, type FooterLink } from "@/config/footer";
+import { footerLabel, getVisibleFooterLinks, type FooterLink } from "@/config/footer";
+import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { useLocale } from "@/i18n/LocaleProvider";
+import { useDict } from "@/i18n/DictionaryProvider";
 import { cn } from "@/lib/utils";
 import Container from "@/components/ui/Container";
 import ManageCookiesButton from "@/components/consent/ManageCookiesButton";
@@ -9,11 +16,17 @@ import ManageCookiesButton from "@/components/consent/ManageCookiesButton";
 function FooterAnchor({
   href,
   external,
+  englishOnly,
   className,
   children,
 }: {
   href: string;
   external?: boolean;
+  /**
+   * On a page in another language, a link to the English-only Legal centre: hreflang="en", and
+   * this sentence as its title. (The visible "English" mark is in the translated label itself.)
+   */
+  englishOnly?: string;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -33,7 +46,12 @@ function FooterAnchor({
       {children}
     </a>
   ) : (
-    <Link href={href} className={className}>
+    <Link
+      href={href}
+      className={className}
+      hrefLang={englishOnly ? "en" : undefined}
+      title={englishOnly}
+    >
       {children}
     </Link>
   );
@@ -44,6 +62,9 @@ const baseTextClass =
   "inline-flex min-h-11 items-center px-2 text-ink-muted no-underline text-[13px] font-semibold hover:text-ink transition-colors";
 
 function FooterMenuItem({ link }: { link: FooterLink }) {
+  const t = useDict();
+  const { locale } = useLocale();
+  const label = footerLabel(link.label, t);
   const hasChildren = !!link.children && link.children.length > 0;
   const buttonClass =
     "inline-flex min-h-11 items-center justify-center rounded-xl bg-ink text-white text-sm font-semibold px-[18px] py-[8px]";
@@ -53,9 +74,12 @@ function FooterMenuItem({ link }: { link: FooterLink }) {
       <FooterAnchor
         href={link.href}
         external={link.external}
+        englishOnly={
+          link.englishOnly && locale !== DEFAULT_LOCALE ? t.shared.footer.englishOnly : undefined
+        }
         className={link.style === "button" ? buttonClass : baseTextClass}
       >
-        {link.label}
+        {label}
       </FooterAnchor>
     );
   }
@@ -66,7 +90,7 @@ function FooterMenuItem({ link }: { link: FooterLink }) {
         type="button"
         className={cn(baseTextClass, "gap-1.5 bg-transparent border-0 cursor-pointer font-sans")}
       >
-        {link.label}
+        {label}
         <span
           aria-hidden="true"
           className="inline-block w-[6px] h-[6px] border-r-2 border-b-2 border-current rotate-45 -translate-y-px transition-transform group-hover:rotate-225 group-focus-within:rotate-225"
@@ -75,7 +99,7 @@ function FooterMenuItem({ link }: { link: FooterLink }) {
       {/* Opens on hover and on keyboard focus (focus-within): a plain list of links, not
           role="menu", which promises arrow-key navigation this does not have. */}
       <ul
-        aria-label={link.label}
+        aria-label={label}
         className={cn(
           "absolute bottom-full left-1/2 -translate-x-1/2 -translate-y-1.5 mb-1.5",
           "min-w-[180px] list-none p-2",
@@ -93,7 +117,7 @@ function FooterMenuItem({ link }: { link: FooterLink }) {
               external={child.external}
               className="block min-h-11 px-3.5 py-3 rounded-[10px] text-sm font-semibold text-ink bg-transparent hover:bg-teal/10 hover:text-teal-deep transition-colors"
             >
-              {child.label}
+              {footerLabel(child.label, t)}
             </FooterAnchor>
           </li>
         ))}
@@ -105,6 +129,7 @@ function FooterMenuItem({ link }: { link: FooterLink }) {
 export default function Footer() {
   const year = new Date().getFullYear();
   const visibleLinks = getVisibleFooterLinks();
+  const t = useDict();
 
   return (
     <footer
@@ -112,13 +137,13 @@ export default function Footer() {
       aria-labelledby="footer-heading"
     >
       <h2 id="footer-heading" className="sr-only">
-        Footer
+        {t.shared.footer.heading}
       </h2>
       <Container className="flex flex-col md:flex-row md:justify-between items-center gap-4 md:gap-6">
         <div className="flex flex-col md:flex-row gap-[18px] items-center text-ink-muted text-[12px] md:text-[13px]">
           <Link
             href="/"
-            aria-label="Daily Minty home"
+            aria-label={t.shared.nav.homeLabel}
             className="inline-flex min-h-11 items-center"
           >
             <Image
@@ -135,7 +160,7 @@ export default function Footer() {
         </div>
         <nav
           className="flex flex-wrap justify-center gap-x-1.5 md:gap-x-2 items-center"
-          aria-label="Footer"
+          aria-label={t.shared.footer.navLabel}
         >
           {visibleLinks.map((link) => (
             <FooterMenuItem key={link.key} link={link} />

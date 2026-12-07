@@ -5,31 +5,43 @@ import FAQHero from "@/components/support/FaqHero";
 import FAQCategories from "@/components/support/FaqCategories";
 import FAQSupportSection from "@/components/support/FaqSupportSection";
 import { pageMetadata } from "@/lib/metadata";
-import { landingFaq } from "@/config/faq";
+import { faqItems } from "@/config/faq";
 import { faqPageJsonLd, jsonLdScript } from "@/lib/faqJsonLd";
+import DictionaryProvider from "@/i18n/DictionaryProvider";
+import { english, getDictionary } from "@/content";
+import { localeBySegment } from "@/i18n/locales";
 
-export const metadata: Metadata = pageMetadata({
-  title: "FAQ",
-  description:
-    "Answers to common Daily Minty questions, from your first daily closing to running several shops and working with your accountant.",
-  path: "/resources/faq",
-});
+type Props = { params: Promise<{ lang: string }> };
 
-export default function FAQPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  return pageMetadata({ ...t.faq.meta, path: "/resources/faq", t, locale: localeBySegment(lang) });
+}
+
+export default async function FAQPage({ params }: Props) {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  // ?faqId= also takes the English question (links made before ids), in every language.
+  const englishQuestions = Object.fromEntries(
+    Object.entries(english.faq.items).map(([id, item]) => [id, item.question]),
+  );
   return (
     <div className="min-h-screen bg-[#F9FBFC]">
-      {/* Rendered here, by the server, from the same landingFaq the list shows. */}
+      {/* Rendered here, by the server, from the same faqItems the list shows. */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(landingFaq)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdScript(faqPageJsonLd(faqItems(t))) }}
       />
       <Navbar />
       <main>
-        <FAQHero />
-        {/* The whole list is in the static HTML; only the ?faqId= reader inside it waits for
+        <DictionaryProvider value={{ faq: t.faq }}>
+          <FAQHero t={t.faq.hero} />
+          {/* The whole list is in the static HTML; only the ?faqId= reader inside it waits for
             the browser (its own Suspense boundary, FaqCategories.tsx). */}
-        <FAQCategories />
-        <FAQSupportSection />
+          <FAQCategories englishQuestions={englishQuestions} />
+          <FAQSupportSection t={t.faq.support} replyPromise={t.shared.site.replyPromise} />
+        </DictionaryProvider>
       </main>
       <Footer />
     </div>

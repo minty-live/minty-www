@@ -1,10 +1,9 @@
 import Container from "@/components/ui/Container";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import Icon from "@/components/ui/Icon";
 import FadeContent from "@/animations/landing/fadeanim";
 
-export default function HelpsYouSection() {
-  const { helpsYou } = landingContent;
+export default function HelpsYouSection({ helpsYou }: { helpsYou: LandingContent["helpsYou"] }) {
   return (
     <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>
       <section className="bg-mint-soft py-12 md:py-20" aria-labelledby="helps-title">
@@ -35,14 +34,7 @@ export default function HelpsYouSection() {
                   </div>
 
                   <p className="text-[16px] text-ink-soft leading-relaxed font-medium">
-                    {card.body.includes("Xero") ? (
-                      <>
-                        Trust your daily numbers and sync them directly to{" "}
-                        <span className="text-xero font-bold">Xero.</span>
-                      </>
-                    ) : (
-                      card.body
-                    )}
+                    {xeroToEnd(card.body)}
                   </p>
                 </article>
               );
@@ -51,5 +43,24 @@ export default function HelpsYouSection() {
         </Container>
       </section>
     </FadeContent>
+  );
+}
+
+/**
+ * "... sync them directly to Xero." with "Xero" and what follows it (the full stop) in Xero blue,
+ * in any language that keeps the word Xero. Text without it comes back as it is.
+ */
+function xeroToEnd(body: string) {
+  const at = body.indexOf("Xero");
+  if (at < 0) return body;
+  // A space before "Xero" is its own text node, as it always was (the same glyph layout).
+  const before = body.slice(0, at);
+  const space = before.endsWith(" ");
+  return (
+    <>
+      {space ? before.slice(0, -1) : before}
+      {space && " "}
+      <span className="text-xero font-bold">{body.slice(at)}</span>
+    </>
   );
 }

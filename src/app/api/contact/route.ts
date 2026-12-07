@@ -1,19 +1,27 @@
 import { NextResponse } from "next/server";
 import { sendContactEmail, type ContactSubmission } from "@/lib/graph-mailer";
-import { contactProblems, type ContactValues } from "@/lib/contactRules";
+import {
+  contactProblems,
+  isTopicCode,
+  type ContactErrorCode,
+  type ContactValues,
+} from "@/lib/contactRules";
 import { check, clientIp } from "@/lib/rate-limit";
-import { siteConfig } from "@/config/site";
+import { english } from "@/content";
+import { enabledLocales } from "@/i18n/locales";
 
 export const runtime = "nodejs";
 
-// Replies follow the house envelope: {"error": "<sentence>"}, plus `fields` (one sentence per
-// input) when input is refused, with 422. Sentences follow Part 11 - what is wrong, then what to
-// do - and the form shows them as they are.
-const UNREADABLE = "We couldn't read that message. Refresh the page and send it again.";
-const NOT_SENT = `Your message didn't send. Try again, or email us at ${siteConfig.contactEmail}.`;
-const TOO_LARGE = "The message is too long to send. Shorten it and send it again.";
-const FIX_FIELDS =
-  "Some details need another look. Check the highlighted fields and send it again.";
+// Replies follow the house envelope, with a CODE where a sentence used to be (2026-12-03):
+// {"error": "<code>"}, plus `fields` (each input's problem code) when input is refused, with 422,
+// and `retryAfter` (seconds) with 429. The form says each code in the page's language
+// (src/content/<lang>/contact.ts); the API itself speaks none.
+const fail = (
+  error: ContactErrorCode,
+  status: number,
+  extra: object = {},
+  init: ResponseInit = {},
+) => NextResponse.json({ error, ...extra }, { ...init, status });
 
 // Mirrors the client-side limits (which are only a UX guard) so the server never
 // rejects something the UI just promised, then adds an hourly ceiling the client
@@ -50,7 +58,7 @@ function isAllowedOrigin(request: Request): boolean {
 /** The same rules the form checks as you type (lib/contactRules.ts) - here they are the gate. */
 function validate(body: Record<string, unknown>): {
   data?: ContactSubmission;
-  fields?: Partial<Record<keyof ContactValues, string>>;
+  fields?: ReturnType<typeof contactProblems>;
 } {
   const get = (key: string) => (typeof body[key] === "string" ? (body[key] as string).trim() : "");
 
@@ -63,7 +71,17 @@ function validate(body: Record<string, unknown>): {
   };
 
   const fields = contactProblems(data);
-  return Object.keys(fields).length ? { fields } : { data };
+  if (Object.keys(fields).length || !isTopicCode(data.topic)) return { fields };
+  // The team reads English: the topic's English label, and the language the visitor wrote from
+  // (a segment from the language list, or "unknown").
+  const locale = get("locale");
+  return {
+    data: {
+      ...data,
+      topic: english.contact.form.topics[data.topic],
+      locale: enabledLocales().some((l) => l.segment === locale) ? locale : "unknown",
+    },
+  };
 }
 
 export async function POST(request: Request) {
@@ -71,42 +89,36 @@ export async function POST(request: Request) {
 
   // 1. Reject cross-site posts outright.
   if (!isAllowedOrigin(request)) {
-    return NextResponse.json({ error: UNREADABLE }, { status: 403 });
+    return fail("unreadable", 403);
   }
 
   // 2. Rate limit before doing any work, so floods stay cheap to reject.
   const { allowed, retryAfter } = check(`contact:${ip}`, RULES);
   if (!allowed) {
-    const mins = Math.ceil(retryAfter / 60);
-    return NextResponse.json(
-      {
-        error:
-          retryAfter > 90
-            ? `You've sent several messages recently. Please try again in about ${mins} minute${
-                mins === 1 ? "" : "s"
-              }, or email us directly.`
-            : `Please wait ${retryAfter} seconds before sending another message.`,
-      },
-      { status: 429, headers: { "Retry-After": String(retryAfter) } },
+    return fail(
+      "rate_limited",
+      429,
+      { retryAfter },
+      { headers: { "Retry-After": String(retryAfter) } },
     );
   }
 
   // 3. Refuse oversized payloads without buffering them.
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (declaredLength > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: TOO_LARGE }, { status: 413 });
+    return fail("too_large", 413);
   }
 
   const raw = await request.text();
   if (raw.length > MAX_BODY_BYTES) {
-    return NextResponse.json({ error: TOO_LARGE }, { status: 413 });
+    return fail("too_large", 413);
   }
 
   let body: Record<string, unknown>;
   try {
     body = JSON.parse(raw);
   } catch {
-    return NextResponse.json({ error: UNREADABLE }, { status: 400 });
+    return fail("unreadable", 400);
   }
 
   // 4. Honeypot — real users never see this field, bots fill everything.
@@ -127,7 +139,7 @@ export async function POST(request: Request) {
 
   const { data, fields } = validate(body);
   if (!data) {
-    return NextResponse.json({ error: FIX_FIELDS, fields }, { status: 422 });
+    return fail("fix_fields", 422, { fields });
   }
 
   try {
@@ -135,14 +147,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[contact] send failed:", err);
-    return NextResponse.json({ error: NOT_SENT }, { status: 500 });
+    return fail("not_sent", 500);
   }
 }
 
 /** Anything other than POST is not a valid way to reach this endpoint. */
 export async function GET() {
-  return NextResponse.json(
-    { error: "This address only takes messages sent from the contact form." },
-    { status: 405 },
-  );
+  return fail("post_only", 405);
 }

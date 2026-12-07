@@ -1,12 +1,11 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import Icon from "@/components/ui/Icon";
 import AnimatedContent from "@/animations/landing/heroanim";
 
-export default function HeroSection() {
-  const { hero } = landingContent;
+export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) {
   return (
     <AnimatedContent
       distance={100}

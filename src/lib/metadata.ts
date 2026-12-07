@@ -1,26 +1,39 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
+import { DEFAULT_LOCALE, localeBySegment, localizedHref, type Locale } from "@/i18n/locales";
+import { english } from "@/content";
+import type { Dictionary } from "@/content/types";
 
 /**
  * One page's metadata: its own title, description, canonical and social card. Next replaces a
  * parent's `openGraph` / `twitter` objects rather than merging them, so each page gets the whole
  * card here instead of only the fields that differ - and its canonical and og:url point at
- * ITSELF, never the homepage (which is what the root layouts' defaults, RootDocument's rootMetadata, would say).
+ * ITSELF, in its own language, never the homepage (which is what the root layouts' defaults,
+ * RootDocument's rootMetadata, would say) and never another language's copy.
  */
 export function pageMetadata({
   title,
   description,
   path,
+  t,
+  locale,
 }: {
   /** The page's own name; the layout's template adds " | Daily Minty". */
   title: string;
   description: string;
-  /** '/' or '/pricing' - no trailing slash. */
+  /** '/' or '/pricing' - no trailing slash, no language prefix. */
   path: string;
+  /** The page's text (for the tagline in the homepage's social title). */
+  t: Dictionary;
+  /** The page's language. */
+  locale: Locale;
 }): Metadata {
-  const url = path === "/" ? siteConfig.url : `${siteConfig.url}${path}`;
+  const href = localizedHref(path, locale.segment);
+  const url = href === "/" ? siteConfig.url : `${siteConfig.url}${href}`;
   const socialTitle =
-    path === "/" ? `${siteConfig.name} — ${siteConfig.tagline}` : `${title} | ${siteConfig.name}`;
+    path === "/"
+      ? `${siteConfig.name} — ${t.shared.site.tagline}`
+      : `${title} | ${siteConfig.name}`;
   const images = [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.name }];
   return {
     title: path === "/" ? { absolute: title } : title,
@@ -28,7 +41,7 @@ export function pageMetadata({
     alternates: { canonical: url },
     openGraph: {
       type: "website",
-      locale: "en_US",
+      locale: locale.ogLocale,
       siteName: siteConfig.name,
       url,
       title: socialTitle,
@@ -43,4 +56,9 @@ export function pageMetadata({
       creator: siteConfig.social.twitter,
     },
   };
+}
+
+/** pageMetadata for a page that exists in English only: the Legal centre. */
+export function englishPageMetadata(page: { title: string; description: string; path: string }) {
+  return pageMetadata({ ...page, t: english, locale: localeBySegment(DEFAULT_LOCALE) });
 }

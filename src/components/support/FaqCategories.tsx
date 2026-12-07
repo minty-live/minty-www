@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { landingFaq, type FaqItem } from "@/config/faq";
+import { faqItems, type FaqItem } from "@/config/faq";
+import { useDict } from "@/i18n/DictionaryProvider";
 import FaqAccordion from "./FaqAccordion";
 import AnimatedContent from "@/animations/landing/heroanim";
 
@@ -20,7 +21,11 @@ const normalize = (str: string) =>
  * in: `normalize` keeps only a-z0-9, so a Chinese or Korean question would reduce to "" and match
  * nothing - the same answer in every language. An unknown value matches nothing.
  */
-function faqFor(value?: string | null): FaqItem | undefined {
+function faqFor(
+  value: string | null | undefined,
+  items: FaqItem[],
+  englishQuestions: Record<string, string>,
+): FaqItem | undefined {
   if (!value) return undefined;
   // Usually already decoded by useSearchParams; a link encoded twice still matches. A stray '%'
   // makes decodeURIComponent throw, so fall back to the value as given rather than crash.
@@ -28,11 +33,11 @@ function faqFor(value?: string | null): FaqItem | undefined {
   try {
     decoded = decodeURIComponent(value);
   } catch {}
-  const byId = landingFaq.find((item) => item.id === decoded.trim());
+  const byId = items.find((item) => item.id === decoded.trim());
   if (byId) return byId;
   const wanted = normalize(decoded);
   if (!wanted) return undefined;
-  return landingFaq.find((item) => normalize(item.question) === wanted);
+  return items.find((item) => normalize(englishQuestions[item.id] ?? "") === wanted);
 }
 
 /**
@@ -48,14 +53,21 @@ function DeepLink({ onTarget }: { onTarget: (value: string | null) => void }) {
   return null;
 }
 
-export default function FAQCategories() {
+export default function FAQCategories({
+  englishQuestions,
+}: {
+  /** id -> the English question: old deep links name it, whatever the page's language. */
+  englishQuestions: Record<string, string>;
+}) {
+  const t = useDict();
+  const [items] = useState(() => faqItems(t));
   const [activeTab, setActiveTab] = useState<FaqItem["category"]>("beginner");
   const [targetId, setTargetId] = useState<string | null>(null);
 
   // Held in state so its identity never changes and DeepLink's effect runs only when the query
   // does. A link to no question leaves the page as it is.
   const [onTarget] = useState(() => (value: string | null) => {
-    const match = faqFor(value);
+    const match = faqFor(value, items, englishQuestions);
     if (match) {
       setActiveTab(match.category);
       setTargetId(match.id);
@@ -113,28 +125,17 @@ export default function FAQCategories() {
                     </span>
                   )}
 
-                  <span>
-                    {tab === "beginner"
-                      ? "Beginner"
-                      : tab === "intermediate"
-                        ? "Intermediate"
-                        : "Accountant"}
-                  </span>
+                  <span>{t.faq.tabs[tab]}</span>
                 </button>
               );
             })}
           </div>
           <p className="text-gray-600 text-[12px] md:text-sm mt-3 md:mt-4 text-center">
-            {activeTab === "beginner" &&
-              "New to Minty? Start here — the everyday basics of closing your day."}
-            {activeTab === "intermediate" &&
-              "Optimize operations — workflows, tracking codes, and team control options."}
-            {activeTab === "accountant" &&
-              "Deep dives — bookkeeper workflows, reconciliation tools, and data mapping."}
+            {t.faq.tabIntros[activeTab]}
           </p>
         </div>
 
-        <FaqAccordion items={landingFaq} category={activeTab} defaultOpenId={targetId} />
+        <FaqAccordion items={items} category={activeTab} defaultOpenId={targetId} />
         <Suspense fallback={null}>
           <DeepLink onTarget={onTarget} />
         </Suspense>

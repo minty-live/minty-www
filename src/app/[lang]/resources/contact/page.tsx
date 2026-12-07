@@ -4,21 +4,34 @@ import Footer from "@/components/layout/Footer";
 import ContactHero from "@/components/contact/ContactHero";
 import ContactFormSection from "@/components/contact/ContactFormSection";
 import { pageMetadata } from "@/lib/metadata";
+import DictionaryProvider from "@/i18n/DictionaryProvider";
+import { getDictionary } from "@/content";
+import { localeBySegment } from "@/i18n/locales";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Contact",
-  description:
-    "Talk to the Daily Minty team: send us a message, email us or chat on WhatsApp. Real people, during business hours.",
-  path: "/resources/contact",
-});
+type Props = { params: Promise<{ lang: string }> };
 
-export default function ContactPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  return pageMetadata({
+    ...t.contact.meta,
+    path: "/resources/contact",
+    t,
+    locale: localeBySegment(lang),
+  });
+}
+
+export default async function ContactPage({ params }: Props) {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
   return (
     <div className="min-h-screen bg-[#F9FBFC]">
       <Navbar />
       <main>
-        <ContactHero />
-        <ContactFormSection />
+        <DictionaryProvider value={{ contact: t.contact }}>
+          <ContactHero t={t.contact.hero} />
+          <ContactFormSection />
+        </DictionaryProvider>
       </main>
       <Footer />
     </div>

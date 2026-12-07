@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import RootDocument, { rootMetadata, rootViewport } from "@/components/layout/RootDocument";
-import { enabledLocales } from "@/i18n/locales";
+import { enabledLocales, localeBySegment } from "@/i18n/locales";
+import { getDictionary } from "@/content";
 
 /**
  * The root layout of every marketing page, in every language (2026-12-03). English is served at
@@ -8,7 +10,6 @@ import { enabledLocales } from "@/i18n/locales";
  * that names no language never reaches here (the rewrite sends it to /en/..., which no route
  * answers, so app/global-not-found.tsx does).
  */
-export const metadata = rootMetadata;
 export const viewport = rootViewport;
 
 export const dynamicParams = false;
@@ -17,17 +18,26 @@ export function generateStaticParams() {
   return enabledLocales().map((l) => ({ lang: l.segment }));
 }
 
+type Props = { params: Promise<{ lang: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  return rootMetadata(await getDictionary(lang), localeBySegment(lang));
+}
+
 export default async function LangLayout({
   children,
   params,
-}: {
-  children: React.ReactNode;
-  params: Promise<{ lang: string }>;
-}) {
+}: Props & { children: React.ReactNode }) {
   const { lang } = await params;
-  const locale = enabledLocales().find((l) => l.segment === lang)!;
+  const locale = localeBySegment(lang);
   return (
-    <RootDocument lang={locale.lang} locale={locale.segment} localized>
+    <RootDocument
+      lang={locale.lang}
+      locale={locale.segment}
+      localized
+      dictionary={await getDictionary(lang)}
+    >
       {children}
     </RootDocument>
   );

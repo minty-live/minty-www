@@ -4,7 +4,9 @@ import { siteConfig } from "@/config/site";
 import { CURRENCY, PLANS } from "@/config/pricing";
 import ConsentProvider from "@/components/consent/ConsentProvider";
 import LocaleProvider from "@/i18n/LocaleProvider";
-import { enabledLocales } from "@/i18n/locales";
+import DictionaryProvider from "@/i18n/DictionaryProvider";
+import { enabledLocales, type Locale } from "@/i18n/locales";
+import type { Dictionary } from "@/content/types";
 import "@/app/globals.css";
 
 /**
@@ -33,49 +35,53 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
 });
 
-export const rootMetadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name}`, //  — ${siteConfig.tagline}
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  keywords: [...siteConfig.keywords],
-  authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
-  creator: siteConfig.author.name,
-  publisher: siteConfig.author.name,
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+/** The metadata every page starts from, in the page's language (pages override most of it). */
+export function rootMetadata(t: Dictionary, locale: Locale): Metadata {
+  const { tagline, description, keywords } = t.shared.site;
+  return {
+    metadataBase: new URL(siteConfig.url),
+    title: {
+      default: `${siteConfig.name}`, //  — ${siteConfig.tagline}
+      template: `%s | ${siteConfig.name}`,
+    },
+    description,
+    keywords: [...keywords],
+    authors: [{ name: siteConfig.author.name, url: siteConfig.author.url }],
+    creator: siteConfig.author.name,
+    publisher: siteConfig.author.name,
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.name }],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${siteConfig.name} — ${siteConfig.tagline}`,
-    description: siteConfig.description,
-    images: [siteConfig.ogImage],
-    creator: siteConfig.social.twitter,
-  },
-  icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
-  // No default canonical: each page names its own through lib/metadata.ts's pageMetadata. A
-  // site-wide canonical here told search engines every page was a copy of the homepage.
-  category: "business",
-};
+    openGraph: {
+      type: "website",
+      locale: locale.ogLocale,
+      url: siteConfig.url,
+      siteName: siteConfig.name,
+      title: `${siteConfig.name} — ${tagline}`,
+      description,
+      images: [{ url: siteConfig.ogImage, width: 1200, height: 630, alt: siteConfig.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${siteConfig.name} — ${tagline}`,
+      description,
+      images: [siteConfig.ogImage],
+      creator: siteConfig.social.twitter,
+    },
+    icons: { icon: "/favicon.ico", apple: "/apple-touch-icon.png" },
+    // No default canonical: each page names its own through lib/metadata.ts's pageMetadata. A
+    // site-wide canonical here told search engines every page was a copy of the homepage.
+    category: "business",
+  };
+}
 
 export const rootViewport: Viewport = {
   // The browser chrome tint on phones: Minty's brand colour (never a button fill, but this is not one).
@@ -91,6 +97,7 @@ export default function RootDocument({
   lang,
   locale,
   localized,
+  dictionary,
   children,
 }: {
   /** BCP 47, for <html lang>. */
@@ -99,13 +106,15 @@ export default function RootDocument({
   locale: string;
   /** False on English-only pages (the Legal centre). */
   localized: boolean;
+  /** The page's text: client components read it through useDict(). */
+  dictionary: Dictionary;
   children: React.ReactNode;
 }) {
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: siteConfig.name,
-    description: siteConfig.description,
+    description: dictionary.shared.site.description,
     url: siteConfig.url,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
@@ -129,9 +138,12 @@ export default function RootDocument({
       </head>
       <body>
         <LocaleProvider locale={locale} locales={enabledLocales()} localized={localized}>
-          {/* The cookie choice (src/lib/consent.ts): banner, Manage cookies, gated embeds. One
-              cookie on Path=/, so a choice made on either layout's pages holds on the other's. */}
-          <ConsentProvider>{children}</ConsentProvider>
+          {/* Only the text every page shares; each page adds its own sections. */}
+          <DictionaryProvider value={{ shared: dictionary.shared }}>
+            {/* The cookie choice (src/lib/consent.ts): banner, Manage cookies, gated embeds. One
+                cookie on Path=/, so a choice made on either layout's pages holds on the other's. */}
+            <ConsentProvider>{children}</ConsentProvider>
+          </DictionaryProvider>
         </LocaleProvider>
       </body>
     </html>

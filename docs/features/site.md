@@ -47,8 +47,9 @@ The social card is `public/og-image.png`, a true 1200×630 PNG cropped from the 
 
 ### Languages (2026-12-03)
 
-The routing is in place; only English is enabled. Translated content comes later (work order
-Phase 3), as do per-language canonicals, `hreflang` and sitemap entries (Phase 4).
+English and, since 2026-12-07, Traditional Chinese for Hong Kong (`zh-hk`). Each page's canonical
+and `og:locale` are its own language's. `hreflang`, per-language sitemap entries and the
+per-language crawler check come with work order Phase 4.
 
 **The list.** `src/i18n/locales.ts` is the one list of languages. Routing (`next.config.ts`), the
 static params (`app/[lang]/layout.tsx`), links, the switcher and the tests all read it. Each entry
@@ -122,6 +123,86 @@ It returns HTTP 404 with the whole page in the server's HTML. It skips every lay
 > `e2e/locale.spec.ts` asserts both.
 
 `next.config.mjs` became `next.config.ts` on 2026-12-03, so it can import the language list.
+
+### The words of each language (2026-12-07)
+
+**What is translated and what is shared.**
+
+- `src/content/<lang>/` holds every visible word, alt text, aria label and page title: `shared`
+  (navbar, footer, 404, cookie consent, video players), `home`, `pricing`, `learning`, `xero`,
+  `faq`, `contact`.
+- `src/content/en/` is the source. Its shape is the type every language must have
+  (`src/content/types.ts`). A missing or extra key fails `type-check` and `build`. There is no
+  runtime fallback to English.
+- `src/config/` keeps what every language shares, once:
+  - prices, plan names, the trial length;
+  - URLs, e-mail addresses, images, video addresses and durations;
+  - FAQ ids, tabs and layout, and the roles table's ticks;
+  - guide codes, topic codes, `enabled` flags.
+
+  The `src/config/*` builders (`landingContent(t)`, `getStartedContent(t)`, `faqItems(t)`, ...)
+  join those with a language's words.
+
+- Kept in English inside the translated sentence: Minty, Daily Minty, Daily Minty Limited, Xero,
+  YouTube, Petty Cash, Payment Request, Super Minty, and the app's own button and role names
+  (Save & Exit, Publish, CASHIER ...). The Legal centre and its documents are not translated.
+
+**Marks in the text** (`src/i18n/format.ts`, `withLink.tsx`):
+
+- `{name}` is a value the site fills in. Prices, days and plan names come from
+  `src/config/pricing.ts`, so every language shows the same numbers.
+- `[words]` is the words that become a link.
+- `"\n"` is a line break.
+- A `{ one, other }` pair is picked with `Intl.PluralRules`.
+
+**The browser gets one language and only the sections it uses.** The root layouts provide
+`shared`; a page adds its own (`<DictionaryProvider value={{ faq: t.faq }}>`). Client components
+read the result with `useDict()`, which throws if a section was not provided. The whole dictionary
+on every page would add about 11 kB (gzip).
+
+**Translations come from a workbook.** `npm run i18n:import -- <workbook.xlsx> <segment>`
+(`scripts/import-translations.mjs`, no dependency) writes `src/content/<segment>/index.ts`.
+
+- **Which wording.** It uses the reviewer's wording where there is some, else the draft.
+- **How a row finds its place.** Each English string, with sample values in its marks, is matched
+  to the row whose English column says the same. Prices and names in the translation are turned
+  back into marks.
+- **What stops it.** It writes nothing if:
+  - an English string has no row;
+  - one English string has two different translations;
+  - a translation uses a mark the page does not fill in;
+  - a cookie category drops the Cookie Policy's name;
+  - a highlighted word is not in its heading.
+- **What it lists for a look:** rows it did not use, a dropped mark or number, and a protected
+  word that was not kept in English.
+- **Never edit the generated file.** Change the workbook, or the English, and run it again. When
+  the English changes, the workbook's English column must change with it, or the import stops.
+
+**Native-speaker review checklist** (a language is `enabled` only when its row is complete).
+
+| Language | Workbook                                                        | Reviewed by native speaker | Cookie consent text (owner)    |
+| -------- | --------------------------------------------------------------- | -------------------------- | ------------------------------ |
+| `zh-hk`  | `Minty_website_Cantonese_product_aware_review.xlsx`, 3 Dec 2026 | yes (owner, 2026-12-07)    | open: see the work order's §12 |
+
+Notes on `zh-hk`:
+
+- **Style.** The draft is Hong Kong written Chinese (書面語). The reviewer's wording mixes in
+  spoken Cantonese (點樣, 幫到你). It was kept as the file has it (owner, 2026-12-07).
+- **Where the meaning differs from the English** (as the reviewed file has it):
+  - `learning.groups.GS-07.subtitle` drops "cancel it when it's wrong";
+  - `pricing.grid.note` drops "add the second for just HKD 120 more";
+  - `learning.groups.GS-01.subtitle` drops "make Minty look like yours";
+  - `faq.items.not-finished.question` asks "can I leave it for tomorrow?";
+  - the FAQ questions are wrapped in 「」;
+  - `home.how.steps.2.body` says payments are recorded, where the English says "pay".
+- **Fonts.** Plus Jakarta Sans has no Chinese glyphs, so Chinese shows in the system's Chinese
+  font (`next/font` loads the `latin` subset only).
+- **Legal links.** In `zh-hk` the footer's legal labels say 英文版 themselves. Every link to the
+  Legal centre from another language carries `hreflang="en"` and the "available in English only"
+  sentence as its title.
+
+**The contact form** sends topic codes and the page's language; the API answers with codes
+(docs/contact-form-implementation.md).
 
 ### What a crawler reads (2026-12-03)
 

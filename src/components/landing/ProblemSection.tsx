@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Icon from "@/components/ui/Icon";
 import Container from "@/components/ui/Container";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import FadeContent from "@/animations/landing/fadeanim";
 
 function renderHeadline(headline: string, highlights: readonly string[]) {
@@ -17,8 +17,7 @@ function renderHeadline(headline: string, highlights: readonly string[]) {
   );
 }
 
-export default function ProblemSection() {
-  const { problem } = landingContent;
+export default function ProblemSection({ problem }: { problem: LandingContent["problem"] }) {
   return (
     <section className="bg-peach py-12 md:py-20" aria-labelledby="problem-title">
       <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>

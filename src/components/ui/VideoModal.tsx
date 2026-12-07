@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
 import YouTubeGate from "@/components/consent/YouTubeGate";
+import { useDict } from "@/i18n/DictionaryProvider";
 
 interface VideoModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ interface VideoModalProps {
 export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoModalProps) {
   // "Play this video" on the cookie gate: this opening only (Cookie Policy §6).
   const [playOnce, setPlayOnce] = useState(false);
+  const closeLabel = useDict().shared.video.close;
   const [seenOpen, setSeenOpen] = useState(isOpen);
   if (isOpen !== seenOpen) {
     setSeenOpen(isOpen);
@@ -59,7 +61,7 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoMo
         <button
           onClick={onClose}
           className="absolute -top-12 right-0 text-white hover:text-gray-300 transition-colors z-10"
-          aria-label="Close video"
+          aria-label={closeLabel}
         >
           <Icon name="close" width={32} height={32} />
         </button>

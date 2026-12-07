@@ -38,8 +38,10 @@ export const TEST_LOCALE_VARIABLE = "ENABLE_TEST_LOCALE";
  * is the English content, so it must never be published: off unless ENABLE_TEST_LOCALE=1 (local
  * work and the e2e run, playwright.config.ts).
  */
+export const TEST_LOCALE_SEGMENT = "test";
+
 const TEST_LOCALE: Locale = {
-  segment: "test",
+  segment: TEST_LOCALE_SEGMENT,
   lang: "en-x-test",
   ogLocale: "en_US",
   name: "Test",
@@ -48,6 +50,8 @@ const TEST_LOCALE: Locale = {
 
 const locales: Locale[] = [
   { segment: DEFAULT_LOCALE, lang: "en", ogLocale: "en_US", name: "English", enabled: true },
+  // Hong Kong, Traditional Chinese (src/content/zh-hk, from the translation workbook).
+  { segment: "zh-hk", lang: "zh-HK", ogLocale: "zh_HK", name: "繁體中文（香港）", enabled: true },
 ];
 
 export function testLocaleOn(): boolean {
@@ -58,6 +62,12 @@ export function testLocaleOn(): boolean {
 export function enabledLocales(): Locale[] {
   const list = locales.filter((l) => l.enabled);
   return testLocaleOn() ? [...list, { ...TEST_LOCALE, enabled: true }] : list;
+}
+
+/** An enabled language by its URL segment; English when the segment is not one. Server only. */
+export function localeBySegment(segment: string): Locale {
+  const list = enabledLocales();
+  return list.find((l) => l.segment === segment) ?? list[0];
 }
 
 /** The leading segment of a path, if it names a language in `list`. */

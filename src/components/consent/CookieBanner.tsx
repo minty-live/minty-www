@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "@/i18n/LocaleLink";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { withLink } from "@/i18n/withLink";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
 import { ALL_OPTIONAL, NECESSARY_ONLY } from "@/lib/consent";
@@ -16,19 +18,19 @@ import { useConsent } from "./ConsentProvider";
  */
 export default function CookieBanner() {
   const { save, openPreferences } = useConsent();
+  const t = useDict().shared.consent;
 
   return (
     <section
-      aria-label="Cookie choices"
+      aria-label={t.bannerLabel}
       className="fixed inset-x-0 bottom-0 z-70 border-t border-ink/10 bg-white p-4 shadow-minty-lg md:inset-x-auto md:bottom-4 md:left-4 md:max-w-[440px] md:rounded-2xl md:border"
     >
       <p className="text-sm leading-relaxed text-ink-soft">
-        We use necessary cookies to run this site. With your permission we also let YouTube load its
-        videos, which can set its own cookies. Read our{" "}
-        <Link href={siteConfig.cookieUrl} className="font-semibold text-teal-deep underline">
-          Cookie Policy
-        </Link>
-        .
+        {withLink(t.bannerText, (words) => (
+          <Link href={siteConfig.cookieUrl} className="font-semibold text-teal-deep underline">
+            {words}
+          </Link>
+        ))}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button
@@ -37,7 +39,7 @@ export default function CookieBanner() {
           className="grow whitespace-nowrap"
           onClick={() => save(ALL_OPTIONAL)}
         >
-          Accept all
+          {t.acceptAll}
         </Button>
         <Button
           variant="ghost"
@@ -45,7 +47,7 @@ export default function CookieBanner() {
           className="grow whitespace-nowrap"
           onClick={() => save(NECESSARY_ONLY)}
         >
-          Reject optional
+          {t.rejectOptional}
         </Button>
         <Button
           variant="ghost"
@@ -53,7 +55,7 @@ export default function CookieBanner() {
           className="grow whitespace-nowrap"
           onClick={openPreferences}
         >
-          Manage
+          {t.manage}
         </Button>
       </div>
     </section>

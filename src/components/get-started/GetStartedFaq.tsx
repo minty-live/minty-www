@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
 import { getStartedContent } from "@/config/get-started";
+import { useDict } from "@/i18n/DictionaryProvider";
 import { cn } from "@/lib/utils";
 import FadeContent from "@/animations/landing/fadeanim";
 
@@ -27,7 +28,7 @@ function linkXero(text: string) {
 }
 
 export default function GetStartedFaqSection() {
-  const { faqSection } = getStartedContent;
+  const { faqSection } = getStartedContent(useDict());
   const [openId, setOpenId] = useState<number | null>(null);
 
   return (

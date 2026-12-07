@@ -9,8 +9,8 @@
 // static build leaves as an empty Suspense fallback looks complete there - which is why this is a
 // script and not a Playwright spec (playwright.config.ts starts `next dev`).
 //
-// The expected text is read from the same config the pages render from (src/config/*.ts), so it
-// cannot drift from the site. Node 24 strips the TypeScript types itself; the resolve hook below
+// The expected text is read from the same dictionary and builders the pages render from
+// (src/content/en, src/config/*.ts), so it cannot drift from the site. Node 24 strips the TypeScript types itself; the resolve hook below
 // only supplies what Next's bundler normally does: the `@/` alias and extensionless imports.
 //
 // <script> and <style> are removed before matching: the RSC payload and the JSON-LD both carry the
@@ -42,8 +42,12 @@ registerHooks({
 });
 
 const load = (file) => import(pathToFileURL(path.join(ROOT, file)).href);
-const { landingFaq } = await load("src/config/faq.ts");
-const { getStartedContent } = await load("src/config/get-started.ts");
+// The English text (src/content/en), through the same builders the pages use.
+const { default: en } = await load("src/content/en/index.ts");
+const { faqItems } = await load("src/config/faq.ts");
+const { getStartedContent: buildGetStarted } = await load("src/config/get-started.ts");
+const landingFaq = faqItems(en);
+const getStartedContent = buildGetStarted(en);
 const { siteConfig } = await load("src/config/site.ts");
 const { default: sitemap } = await load("src/app/sitemap.ts");
 

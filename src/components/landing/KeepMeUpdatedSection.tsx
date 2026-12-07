@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import { siteConfig } from "@/config/site";
 import FadeContent from "@/animations/landing/fadeanim";
 
-export default function KeepMeUpdatedSection() {
-  const { keepMeUpdated } = landingContent;
-
+export default function KeepMeUpdatedSection({
+  keepMeUpdated,
+}: {
+  keepMeUpdated: LandingContent["keepMeUpdated"];
+}) {
   return (
     <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>
       {/* No bottom padding by design — the mascot flies out flush against the

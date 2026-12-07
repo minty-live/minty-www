@@ -1,7 +1,7 @@
 import { ROLES, type FaqBlock, type FaqItem } from "@/config/faq";
 
 /**
- * The FAQPage structured data for /resources/faq (2026-12-03), built from the same `landingFaq`
+ * The FAQPage structured data for /resources/faq (2026-12-03), built from the same `faqItems`
  * the page shows, so there is one copy of every answer. It is for AI readers: Google has shown FAQ
  * rich results only for authoritative government and health sites since 2023.
  *

@@ -11,6 +11,7 @@ import Icon from "@/components/ui/Icon";
 import { siteConfig } from "@/config/site";
 import { stripLocale } from "@/i18n/locales";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { useDict } from "@/i18n/DictionaryProvider";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 function navLinkClass(variant?: "text" | "primary" | "dark"): string {
@@ -36,15 +37,16 @@ function isActive(pathname: string, link: NavLink): boolean {
 export default function Navbar() {
   // Compared without its language prefix: /test/pricing is the Pricing page too.
   const { locales } = useLocale();
+  const t = useDict().shared.nav;
   const pathname = stripLocale(usePathname() ?? "/", locales);
   const visible = navLinks.filter((l) => l.enabled);
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
 
   return (
-    <nav className="relative top-0 z-50 bg-white border-b border-ink/6" aria-label="Primary">
+    <nav className="relative top-0 z-50 bg-white border-b border-ink/6" aria-label={t.primaryLabel}>
       <Container className="flex items-center justify-between py-5 md:py-10 max-w-[1440px] px-4 md:px-6">
-        <Link href="/" className="inline-flex items-center" aria-label="Daily Minty home">
+        <Link href="/" className="inline-flex items-center" aria-label={t.homeLabel}>
           <Image
             src="/brand/minty-logo-v2.webp"
             alt="Daily Minty"
@@ -59,7 +61,7 @@ export default function Navbar() {
           type="button"
           className="md:hidden inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink hover:bg-ink/6"
           onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-label={isOpen ? t.closeMenu : t.openMenu}
           aria-expanded={isOpen}
           aria-controls="mobile-menu"
         >
@@ -82,7 +84,7 @@ export default function Navbar() {
                     )}
                     aria-current={active ? "page" : undefined}
                   >
-                    {link.label}
+                    {t[link.label]}
                     <span
                       aria-hidden="true"
                       className="ml-0.5 inline-block w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-px transition-transform group-hover:rotate-225 group-focus-within:rotate-225"
@@ -109,7 +111,7 @@ export default function Navbar() {
                           href={c.href}
                           className="block min-h-11 px-3.5 py-3 rounded-[10px] text-sm font-semibold text-ink hover:bg-teal/10 hover:text-teal-deep transition-colors"
                         >
-                          {c.label}
+                          {t[c.label]}
                         </Link>
                       ))}
                   </div>
@@ -125,7 +127,7 @@ export default function Navbar() {
             if (link.external) {
               return (
                 <a key={link.key} href={link.href} className={className} rel="noopener noreferrer">
-                  {link.label}
+                  {t[link.label]}
                 </a>
               );
             }
@@ -137,7 +139,7 @@ export default function Navbar() {
                 className={className}
                 aria-current={active ? "page" : undefined}
               >
-                {link.label}
+                {t[link.label]}
               </Link>
             );
           })}
@@ -166,7 +168,7 @@ export default function Navbar() {
                         aria-expanded={isDropdownOpen}
                         className="w-full text-left px-4 py-3 rounded-xl font-semibold text-ink hover:bg-ink/5 transition-colors flex items-center justify-between"
                       >
-                        <span>{link.label}</span>
+                        <span>{t[link.label]}</span>
                         <span
                           aria-hidden
                           className={`text-sm transition-transform ${isDropdownOpen ? "rotate-180" : ""}`}
@@ -188,7 +190,7 @@ export default function Navbar() {
                                 }}
                                 className="block px-4 py-3 rounded-lg font-semibold text-ink text-sm hover:bg-teal/10 hover:text-teal-deep transition-colors"
                               >
-                                {child.label}
+                                {t[child.label]}
                               </Link>
                             ))}
                         </div>
@@ -200,7 +202,7 @@ export default function Navbar() {
                       onClick={() => setIsOpen(false)}
                       className="block px-4 py-3 rounded-xl font-semibold text-ink hover:bg-ink/5 transition-colors"
                     >
-                      {link.label}
+                      {t[link.label]}
                     </Link>
                   )}
                 </div>
@@ -220,7 +222,7 @@ export default function Navbar() {
               onClick={() => setIsOpen(false)}
               className="bg-cta text-white px-6 py-3 rounded-xl font-semibold text-center hover:bg-cta-hover active:bg-cta-pressed transition-colors no-underline"
             >
-              Join Waitlist
+              {t.joinWaitlist}
             </a>
             {/* An external address (the Minty app), so a plain <a>, not next/link. */}
             <a
@@ -229,7 +231,7 @@ export default function Navbar() {
               onClick={() => setIsOpen(false)}
               className="bg-ink-deep text-white px-6 py-3 rounded-xl font-semibold text-center hover:bg-[#1a5569] transition-colors no-underline"
             >
-              Log In
+              {t.logIn}
             </a>
           </div>
         </div>

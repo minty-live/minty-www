@@ -4,11 +4,12 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { getStartedContent } from "@/config/get-started";
+import { useDict } from "@/i18n/DictionaryProvider";
 import { siteConfig } from "@/config/site";
 import AnimatedContent from "@/animations/landing/heroanim";
 
 export default function HeroSection() {
-  const { hero } = getStartedContent;
+  const { hero } = getStartedContent(useDict());
 
   return (
     <AnimatedContent
@@ -91,7 +92,7 @@ export default function HeroSection() {
                 >
                   <Image
                     src={hero.mascotSrc}
-                    alt="Minty Mascot"
+                    alt={hero.mascotAlt}
                     width={420}
                     height={420}
                     preload

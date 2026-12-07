@@ -154,3 +154,108 @@ test.describe("cookie consent across the two root layouts", () => {
     await expect(banner(page)).toHaveCount(0);
   });
 });
+
+// Hong Kong, Traditional Chinese (2026-12-07): the first real language, from the translation
+// workbook (scripts/import-translations.mjs). English stays the source of every sentence.
+test.describe("Traditional Chinese (zh-hk)", () => {
+  for (const path of [
+    "/zh-hk",
+    "/zh-hk/pricing",
+    "/zh-hk/resources/learning",
+    "/zh-hk/resources/faq",
+    "/zh-hk/resources/xero-integration",
+    "/zh-hk/resources/contact",
+  ]) {
+    test(`${path} is in Chinese, in its own language`, async ({ request }) => {
+      const res = await request.get(path);
+      expect(res.status()).toBe(200);
+      const html = await res.text();
+      expect(html).toContain('<html lang="zh-HK"');
+      expect(html).toMatch(/<h1[^>]*>[\s\S]*?[一-鿿]/);
+      // Its canonical is itself, never the English page.
+      expect(html).toContain(`<link rel="canonical" href="https://www.dailyminty.com${path}"`);
+    });
+  }
+
+  test("its links stay in Chinese, the Legal centre's go to the English pages", async ({
+    page,
+  }) => {
+    await page.goto("/zh-hk/pricing");
+    const nav = page.getByRole("navigation").first();
+    await expect(nav.locator('a[href="/zh-hk/resources/faq"]').first()).toBeAttached();
+    const terms = page.locator('footer a[href="/legal/terms"]');
+    await expect(terms).toHaveAttribute("hreflang", "en");
+    await expect(page.locator('a[href^="/zh-hk/legal"]')).toHaveCount(0);
+  });
+
+  test("the switcher goes between English and Chinese on the same page", async ({ page }) => {
+    await page.goto("/resources/faq");
+    const toChinese = page
+      .getByRole("group", { name: "Language" })
+      .getByRole("link", { name: "繁體中文（香港）" });
+    await expect(toChinese).toHaveAttribute("href", "/zh-hk/resources/faq");
+    await expect(toChinese).toHaveAttribute("hreflang", "zh-HK");
+    await toChinese.click();
+    await expect(page).toHaveURL(/\/zh-hk\/resources\/faq$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-HK");
+  });
+
+  test("an FAQ deep link by English question opens it on the Chinese page", async ({ page }) => {
+    await page.goto(
+      `/zh-hk/resources/faq?faqId=${encodeURIComponent("Can I do more than one closing a day?")}`,
+    );
+    await expect(page.locator("#faq-one-closing-a-day button[aria-expanded]")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  test("the contact form sends topic codes and shows its messages in Chinese", async ({ page }) => {
+    await page.goto("/zh-hk/resources/contact");
+    const topic = page.locator('form [name="topic"]');
+    await expect(topic.locator("option")).toHaveCount(6);
+    await expect(topic.locator('option[value="getting-started"]')).toBeAttached();
+    await page.locator('form button[type="submit"]').click();
+    // An empty required field says so in Chinese, not English.
+    const problem = page.locator("#name-problem");
+    await expect(problem).toBeVisible();
+    await expect(problem).toHaveText(/[一-鿿]/);
+  });
+});
+
+test.describe("the contact API answers in codes", () => {
+  test("GET is refused with a code", async ({ request }) => {
+    const res = await request.get("/api/contact");
+    expect(res.status()).toBe(405);
+    expect(await res.json()).toEqual({ error: "post_only" });
+  });
+
+  test("bad fields come back as one problem code each", async ({ request, baseURL }) => {
+    // Its own X-Forwarded-For, so this POST has its own rate-limit bucket (as contact.spec.ts).
+    const res = await request.post("/api/contact", {
+      headers: {
+        Origin: baseURL!,
+        "Content-Type": "application/json",
+        "X-Forwarded-For": `203.0.113.${Math.floor(Math.random() * 200) + 20}`,
+      },
+      data: {
+        name: "",
+        email: "x@",
+        topic: "Getting started",
+        message: "",
+        renderedAt: Date.now() - 10_000,
+        locale: "zh-hk",
+      },
+    });
+    expect(res.status()).toBe(422);
+    const body = await res.json();
+    expect(body.error).toBe("fix_fields");
+    expect(body.fields).toEqual({
+      name: { code: "empty" },
+      email: { code: "emailIncomplete" },
+      // The English label is no longer a topic: the form sends codes.
+      topic: { code: "badTopic" },
+      message: { code: "empty" },
+    });
+  });
+});

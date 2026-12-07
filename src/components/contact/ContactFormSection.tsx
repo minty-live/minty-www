@@ -1,25 +1,28 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import Icon from "@/components/ui/Icon";
 import AnimatedContent from "@/animations/landing/heroanim";
 import { useEmailInput } from "@/lib/emailInput";
-import { EMAIL_ASCII_HINT } from "@/lib/email";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
 import { localizedHref } from "@/i18n/locales";
 import { useLocale } from "@/i18n/LocaleProvider";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { fmt } from "@/i18n/format";
+import { withLink } from "@/i18n/withLink";
+import type { Dictionary } from "@/content/types";
 import {
   CONTACT_FIELDS,
-  FIELD_LABELS,
   MAX_LENGTHS,
   REQUIRED,
-  SUMMARY_LEAD,
-  TOPICS,
+  TOPIC_CODES,
   contactProblems,
   fieldProblem,
+  type ContactErrorCode,
   type ContactField,
   type ContactValues,
+  type FieldProblem,
 } from "@/lib/contactRules";
 
 // Rate limiting: at most MAX_SUBMISSIONS within WINDOW_MS, plus a COOLDOWN_MS
@@ -61,7 +64,36 @@ function recordSubmission(timestamps: number[]) {
   }
 }
 
+type ContactText = Dictionary["contact"];
+
+/** A field's problem code as a sentence in the page's language. */
+function problemText(field: ContactField, problem: FieldProblem, t: ContactText): string {
+  const p = t.problems;
+  switch (problem.code) {
+    case "empty":
+      return p.empty[field];
+    case "emailAscii":
+      return p.emailAscii;
+    case "tooLong": {
+      // Grouped the same way in every language ("5,000"), as the English text always was.
+      const max = problem.max.toLocaleString("en-US");
+      return fmt(p.tooLong, { field: p.subjects[field], max });
+    }
+    case "badTopic":
+      return p.badTopic;
+    case "emailIncomplete":
+      return p.emailIncomplete;
+  }
+}
+
 export default function ContactFormSection() {
+  const dict = useDict();
+  const t = dict.contact;
+  const { locale, locales } = useLocale();
+  // "1 minute" / "2 minutes": Intl.PluralRules for the page's language picks the form.
+  const pluralRules = new Intl.PluralRules(locales.find((l) => l.segment === locale)?.lang ?? "en");
+  const plural = (forms: { one: string; other: string }, n: number) =>
+    pluralRules.select(n) === "one" ? forms.one : forms.other;
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const [values, setValues] = useState<ContactValues>(EMPTY_VALUES);
@@ -69,7 +101,7 @@ export default function ContactFormSection() {
   const [left, setLeft] = useState<Partial<Record<ContactField, boolean>>>({});
   // Set by a refused submit: from then on empty required fields show their message and red line.
   const [submitted, setSubmitted] = useState(false);
-  const [serverFields, setServerFields] = useState<Partial<Record<ContactField, string>>>({});
+  const [serverFields, setServerFields] = useState<Partial<Record<ContactField, FieldProblem>>>({});
   // Bumped by each refused submit with two or more problems, so the summary takes focus again.
   const [summaryTurn, setSummaryTurn] = useState(0);
   const summaryRef = useRef<HTMLDivElement>(null);
@@ -140,24 +172,51 @@ export default function ContactFormSection() {
 
   const isRateLimited = secondsLeft > 0;
 
-  const limitMessage = useCallback(() => {
+  const limitMessage = () => {
     if (hitLimit) {
-      const mins = Math.ceil(secondsLeft / 60);
-      return `You've sent ${MAX_SUBMISSIONS} messages recently. Please wait ${mins} minute${
-        mins === 1 ? "" : "s"
-      } before sending another, or email us directly.`;
+      const minutes = Math.ceil(secondsLeft / 60);
+      return fmt(plural(t.wait.limit, minutes), { count: MAX_SUBMISSIONS, minutes });
     }
-    return `Please wait ${secondsLeft} second${secondsLeft === 1 ? "" : "s"} before sending another message.`;
-  }, [hitLimit, secondsLeft]);
+    return fmt(plural(t.wait.seconds, secondsLeft), { seconds: secondsLeft });
+  };
+
+  /** The API's refusal, in the page's language (src/lib/contactRules.ts's codes). */
+  const apiError = (code: ContactErrorCode | undefined, retryAfter?: number): string => {
+    switch (code) {
+      case "unreadable":
+        return t.errors.unreadable;
+      case "too_large":
+        return t.errors.tooLarge;
+      case "fix_fields":
+        return t.errors.fixFields;
+      case "rate_limited": {
+        const seconds = retryAfter ?? 60;
+        if (seconds > 90) {
+          const minutes = Math.ceil(seconds / 60);
+          return fmt(plural(t.wait.server, minutes), { minutes });
+        }
+        return fmt(plural(t.wait.seconds, seconds), { seconds });
+      }
+      default:
+        return fmt(t.errors.notSent, { email: siteConfig.contactEmail });
+    }
+  };
 
   /** The message a field shows now: as you type, once left, and everything after a refused submit. */
-  const problemOf = (field: ContactField): string | null =>
+  const problemOf = (field: ContactField): string | null => {
     // The hook strips a non-English character as it is typed, so the value no longer holds it:
     // its `rejected` flag is what says one was refused.
-    (field === "email" && emailInput.rejected ? EMAIL_ASCII_HINT : null) ??
-    fieldProblem(field, values[field], submitted ? "submitted" : left[field] ? "left" : "typing") ??
-    serverFields[field] ??
-    null;
+    const problem =
+      (field === "email" && emailInput.rejected ? ({ code: "emailAscii" } as const) : null) ??
+      fieldProblem(
+        field,
+        values[field],
+        submitted ? "submitted" : left[field] ? "left" : "typing",
+      ) ??
+      serverFields[field] ??
+      null;
+    return problem ? problemText(field, problem, t) : null;
+  };
 
   const focusField = (field: ContactField) => {
     formRef.current?.querySelector<HTMLElement>(`[name="${field}"]`)?.focus();
@@ -202,6 +261,8 @@ export default function ContactFormSection() {
     const payload = {
       ...Object.fromEntries(formData.entries()),
       renderedAt: renderedAt.current,
+      // The page's language: the e-mail to the team names it.
+      locale,
     };
 
     try {
@@ -215,7 +276,7 @@ export default function ContactFormSection() {
       if (!res.ok) {
         // 429 carries its own retry guidance; 422 names each field to fix.
         setServerFields(data.fields ?? {});
-        setErrorMessage(data.error ?? NOT_SENT);
+        setErrorMessage(apiError(data.error, data.retryAfter));
         setStatus("error");
         return;
       }
@@ -226,7 +287,7 @@ export default function ContactFormSection() {
       setSubmissions(next);
       setStatus("sent");
     } catch {
-      setErrorMessage("We couldn't reach Daily Minty. Check your connection and send it again.");
+      setErrorMessage(t.errors.offline);
       setStatus("error");
     }
   }
@@ -275,10 +336,10 @@ export default function ContactFormSection() {
         {/* Left: Contact Form Card with Subtle Shadow */}
         <div className="min-w-0 lg:col-span-7 bg-white p-6 md:p-10 rounded-[20px] md:rounded-[32px] shadow-[0_4px_32px_rgba(0,0,0,0.03)] border border-gray-100">
           <h2 className="text-[20px] md:text-2xl font-extrabold text-ink-deep mb-2">
-            Send us a message
+            {t.form.title}
           </h2>
           <p className="text-[13px] md:text-sm text-[#4A7280] mb-6 md:mb-8">
-            {siteConfig.replyPromise}
+            {dict.shared.site.replyPromise}
           </p>
 
           {status === "sent" ? (
@@ -286,13 +347,11 @@ export default function ContactFormSection() {
               <div className="w-12 h-12 rounded-full bg-[#D4EFE9] flex items-center justify-center">
                 <Icon name="check_circle" className="w-6 h-6 text-teal-deep" />
               </div>
-              <h3 className="text-lg font-extrabold text-ink-deep">Message sent!</h3>
-              <p className="text-sm text-[#4A7280]">
-                Thanks for reaching out — we&apos;ve got your message and will reply to your inbox.
-              </p>
+              <h3 className="text-lg font-extrabold text-ink-deep">{t.sent.title}</h3>
+              <p className="text-sm text-[#4A7280]">{t.sent.body}</p>
               {isRateLimited ? (
                 <p className="text-[13px] text-[#4A7280]">
-                  {hitLimit ? limitMessage() : `You can send another message in ${secondsLeft}s.`}
+                  {hitLimit ? limitMessage() : fmt(t.sent.againIn, { seconds: secondsLeft })}
                 </p>
               ) : (
                 <button
@@ -305,7 +364,7 @@ export default function ContactFormSection() {
                   }}
                   className="inline-flex min-h-11 items-center text-sm font-bold text-teal-deep hover:underline"
                 >
-                  Send another message →
+                  {t.sent.again}
                 </button>
               )}
             </div>
@@ -325,7 +384,7 @@ export default function ContactFormSection() {
                   className="rounded-xl border border-red-200 bg-red-50 p-4 outline-hidden focus-visible:ring-2 focus-visible:ring-red-300"
                 >
                   <p id="contact-summary-title" className="text-sm font-bold text-red-700">
-                    {SUMMARY_LEAD}
+                    {t.problems.summary}
                   </p>
                   <ul className="mt-1">
                     {summaryItems.map(({ field, problem }) => (
@@ -354,7 +413,7 @@ export default function ContactFormSection() {
                     required
                     autoComplete="name"
                     onChange={(e) => setField("name", e.target.value)}
-                    placeholder="minty"
+                    placeholder={t.form.placeholders.name}
                   />
                   <FieldProblem field="name" text={problemOf("name")} />
                 </div>
@@ -364,7 +423,7 @@ export default function ContactFormSection() {
                     {...controlProps("email")}
                     {...emailInput.props}
                     required
-                    placeholder="you@business.com"
+                    placeholder={t.form.placeholders.email}
                   />
                   <FieldProblem field="email" text={problemOf("email")} />
                 </div>
@@ -377,7 +436,7 @@ export default function ContactFormSection() {
                     {...controlProps("businessName")}
                     autoComplete="organization"
                     onChange={(e) => setField("businessName", e.target.value)}
-                    placeholder="Optional"
+                    placeholder={t.form.placeholders.businessName}
                   />
                   <FieldProblem field="businessName" text={problemOf("businessName")} />
                 </div>
@@ -395,11 +454,12 @@ export default function ContactFormSection() {
                     )}
                   >
                     <option value="" disabled>
-                      Pick one...
+                      {t.form.placeholders.topicNone}
                     </option>
-                    {TOPICS.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
+                    {/* The value is the topic's code; the label is the page's language's. */}
+                    {TOPIC_CODES.map((code) => (
+                      <option key={code} value={code}>
+                        {t.form.topics[code]}
                       </option>
                     ))}
                   </select>
@@ -415,7 +475,7 @@ export default function ContactFormSection() {
                   onChange={(e) => setField("message", e.target.value)}
                   className={cn(controlProps("message").className, "resize-none md:p-4")}
                   rows={4}
-                  placeholder="Tell us a bit about..."
+                  placeholder={t.form.placeholders.message}
                 />
                 <FieldProblem field="message" text={problemOf("message")} />
               </div>
@@ -441,16 +501,18 @@ export default function ContactFormSection() {
 
               <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4 pt-2">
                 <p className="text-[13px] text-[#4A7280]">
-                  By submitting, you agree to our{" "}
-                  <a
-                    href={siteConfig.privacyUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-teal-deep underline"
-                  >
-                    privacy policy
-                  </a>
-                  . We&apos;ll only use your details to reply to you.
+                  {withLink(t.form.consent, (words) => (
+                    <a
+                      href={siteConfig.privacyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      // The Privacy Policy is English only.
+                      hrefLang="en"
+                      className="text-teal-deep underline"
+                    >
+                      {words}
+                    </a>
+                  ))}
                 </p>
                 <div className="flex flex-col items-stretch md:items-end gap-1.5">
                   <button
@@ -463,7 +525,7 @@ export default function ContactFormSection() {
                     aria-describedby={isRateLimited ? "send-wait" : undefined}
                     className="min-h-11 bg-cta text-white px-6 md:px-8 py-2.5 md:py-3 rounded-xl font-semibold text-sm hover:bg-cta-hover active:bg-cta-pressed transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    {status === "sending" ? "Sending…" : "Send message →"}
+                    {status === "sending" ? t.form.sending : t.form.send}
                   </button>
                   {/* A gated button says why, beside it - not only in a tooltip. */}
                   {isRateLimited && (
@@ -480,25 +542,25 @@ export default function ContactFormSection() {
         <div className="min-w-0 lg:col-span-5 space-y-3 md:space-y-4">
           <ContactCard
             icon={<Icon name="mail" className="w-4 md:w-5 h-4 md:h-5 text-teal-deep" />}
-            title="Email us directly"
-            text={`Best for detailed questions. ${siteConfig.replyPromise}`}
+            title={t.cards.email.title}
+            text={fmt(t.cards.email.body, { replyPromise: dict.shared.site.replyPromise })}
             href={`mailto:${siteConfig.contactEmail}`}
             linkText={`${siteConfig.contactEmail} →`}
           />
           <ContactCard
             icon={<Icon name="chat" className="w-4 md:w-5 h-4 md:h-5 text-teal-deep" />}
-            title="WhatsApp us"
-            text="Chat directly with our team on WhatsApp during business hours."
+            title={t.cards.whatsapp.title}
+            text={t.cards.whatsapp.body}
             href="https://wa.me/85260423884"
             external
-            linkText="Start chat →"
+            linkText={t.cards.whatsapp.link}
           />
           <ContactCard
             icon={<Icon name="help" className="w-4 md:w-5 h-4 md:h-5 text-teal-deep" />}
-            title="Help centre"
-            text="Step-by-step guides, video walkthroughs, and answers to the most common questions."
+            title={t.cards.help.title}
+            text={t.cards.help.body}
             href="/resources/learning"
-            linkText="Browse articles →"
+            linkText={t.cards.help.link}
           />
         </div>
       </section>
@@ -514,20 +576,19 @@ const EMPTY_VALUES: ContactValues = {
   message: "",
 };
 
-const NOT_SENT = `Your message didn't send. Try again, or email us at ${siteConfig.contactEmail}.`;
-
 /** A field's label: a red * for a required one, plus "(required)" for screen readers. */
 function FieldLabel({ field }: { field: ContactField }) {
+  const t = useDict().contact.form;
   return (
     <label htmlFor={field} className="block text-xs font-bold text-ink-deep mb-1.5">
-      {FIELD_LABELS[field]}
+      {t.labels[field]}
       {REQUIRED.has(field) && (
         <>
           <span className="text-red-500" aria-hidden>
             {" "}
             *
           </span>
-          <span className="sr-only"> (required)</span>
+          <span className="sr-only">{t.required}</span>
         </>
       )}
     </label>

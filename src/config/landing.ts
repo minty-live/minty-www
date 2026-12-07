@@ -1,136 +1,114 @@
 import { siteConfig } from "./site";
 import type { IconName } from "@/components/ui/Icon";
+import type { Dictionary } from "@/content/types";
 
-export const landingContent = {
-  hero: {
-    title: "Daily Minty",
-    titleAccent: "",
-    lede: "No more lost receipts, no more missing numbers.",
-    primaryCta: {
-      label: "Join Waitlist",
-      href: siteConfig.waitlistUrl,
-      external: true,
+/**
+ * The landing page: images, links, icons and colours here; the words from the page's dictionary
+ * (src/content/<lang>/home.ts). Same shape for every language, so the sections do not care which.
+ */
+export function landingContent(t: Dictionary) {
+  const home = t.home;
+  return {
+    hero: {
+      title: "Daily Minty",
+      titleAccent: "",
+      lede: home.hero.lede,
+      primaryCta: {
+        label: t.shared.nav.joinWaitlist,
+        href: siteConfig.waitlistUrl,
+        external: true,
+      },
+      secondaryCta: {
+        label: home.hero.seeHow,
+        href: "#solution",
+      },
+      trustText: { before: home.hero.trustBefore, highlighted: "Xero" },
+      imageAlt: home.hero.imageAlt,
+      image: "/landing/hero-cat-laptop-phone.webp",
     },
-    secondaryCta: {
-      label: "See how it works",
-      href: "#solution",
+    how: {
+      title: home.how.title,
+      titleAccent: home.how.titleAccent,
+      subtitle: home.how.subtitle,
+      // A step's title is also its picture's alt.
+      steps: [
+        "/landing/step1-cat-coins.webp",
+        "/shared/cash.webp",
+        "/landing/box-minty.webp",
+        "/landing/step3-cat-phone.webp",
+      ].map((image, i) => ({
+        num: i + 1,
+        image,
+        alt: home.how.steps[i].title,
+        title: home.how.steps[i].title,
+        body: home.how.steps[i].body,
+      })),
     },
-    trustText: { before: "Sync directly with", highlighted: "Xero" },
-    imageAlt: "Daily Minty hero image showing a cat with a laptop and phone",
-    image: "/landing/hero-cat-laptop-phone.webp",
-  },
-  how: {
-    title: "Minty helps you close the day,",
-    titleAccent: "everyday.",
-    subtitle: "Four methods. One go-to dashboard. Zero spreadsheet trauma.",
-    steps: [
-      {
-        num: 1,
-        image: "/landing/step1-cat-coins.webp",
-        alt: "Enter today's numbers",
-        title: "Enter today's numbers",
-        body: "You'll be making and entering quickly in a clean, guided interface.",
-      },
-      {
-        num: 2,
-        image: "/shared/cash.webp",
-        alt: "Check the cash",
-        title: "Check the cash",
-        body: "Count your drawer + Minty does the math alongside you.",
-      },
-      {
-        num: 3,
-        image: "/landing/box-minty.webp",
-        alt: "Request payments",
-        title: "Request payments",
-        body: "Create, pay, and track payment requests + Minty keeps everyone aligned on what is owed.",
-      },
-      {
-        num: 4,
-        image: "/landing/step3-cat-phone.webp",
-        alt: "Get a clean daily report",
-        title: "Get a clean daily report",
-        body: "A clean, accurate summary that's ready to review, share or export.",
-      },
-    ],
-  },
-  problem: {
-    tag: "The Problem",
-    headline: "Stuck in a messy and\ntiring routine.",
-    highlights: ["messy", "tiring"],
-    items: [
-      "Rushed entries at closing",
-      "Numbers don't match",
-      "Extra time fixing mistakes",
-      "Stress follows you home",
-    ],
-    imageAlt:
-      "A sad black cat sitting in a cardboard box surrounded by receipts representing feeling overwhelmed with business closing tasks",
-    image: "/landing/problem-cat-box.webp",
-  },
-  outcome: {
-    title: "Daily closing feels",
-    titleAccent: "clear again.",
-    cards: [
-      {
-        key: "petty-cash",
-        title: "Petty Cash",
-        // (The file names are swapped: landing-payment.webp is the till scene, landing-petty.webp
-        // the payments line. Each card shows the right picture.)
-        image: "/landing/landing-payment.webp",
-        alt: "Two Minty cats at a cash register, counting the till with a phone and the day’s receipt",
-        // Added design tokens for the first card
-        icon: "account_balance_wallet" as IconName,
-        bgColor: "bg-[#00cbb2]",
-        iconTextColor: "text-[#00cbb2]",
-        href: "https://www.youtube.com/watch?v=3_TVkcyzEQs",
-      },
-      {
-        key: "payment-request",
-        title: "Payment Request",
-        image: "/landing/landing-petty.webp",
-        alt: "A line of Minty cats carrying boxes of cash past the owner, who checks a wallet, bills and reports",
-        // Added design tokens for the second card
-        icon: "receipt_long" as IconName,
-        bgColor: "bg-[#0f2d37]",
-        iconTextColor: "text-[#0f2d37]",
-        href: "https://www.youtube.com/watch?v=fucuzlKQwDU",
-      },
-    ],
-  },
-  helpsYou: {
-    title: "Minty helps you to",
-    cards: [
-      {
-        icon: "check_circle" as IconName,
-        alt: "Checkmark icon",
-        body: "Account accurately, and less stress around daily figures.",
-      },
-      {
-        icon: "sync" as IconName,
-        alt: "Sync circle icon",
-        body: "Trust your daily numbers and sync them directly to Xero.",
-      },
-      {
-        icon: "credit_card" as IconName,
-        alt: "Plan card icon",
-        body: "Plan all your shop in one place.",
-      },
-    ],
-  },
-  demo: {
-    badge: "WATCH HOW IT WORKS",
-    title: "See Minty in action",
-    subtitle: "",
-    buttonText: "Join Waitlist",
-    videoUrl: "https://www.youtube.com/embed/LZVNOp6YTzE",
-  },
-  keepMeUpdated: {
-    eyebrow: "Interested?",
-    title: "Keep me updated",
-    buttonText: "Join the Waitlist",
-    backgroundImage: "/landing/sky.webp",
-    mascotImage: "/landing/super.webp",
-    mascotAlt: "Minty mascot superhero with red cape",
-  },
-};
+    problem: {
+      tag: home.problem.tag,
+      headline: home.problem.headline,
+      highlights: home.problem.highlights,
+      items: home.problem.items,
+      imageAlt: home.problem.imageAlt,
+      image: "/landing/problem-cat-box.webp",
+    },
+    outcome: {
+      tag: home.outcome.tag,
+      title: home.outcome.title,
+      titleAccent: home.outcome.titleAccent,
+      cards: [
+        {
+          key: "petty-cash",
+          title: "Petty Cash",
+          // (The file names are swapped: landing-payment.webp is the till scene, landing-petty.webp
+          // the payments line. Each card shows the right picture.)
+          image: "/landing/landing-payment.webp",
+          alt: home.outcome.cardAlts[0],
+          // Added design tokens for the first card
+          icon: "account_balance_wallet" as IconName,
+          bgColor: "bg-[#00cbb2]",
+          iconTextColor: "text-[#00cbb2]",
+          href: "https://www.youtube.com/watch?v=3_TVkcyzEQs",
+        },
+        {
+          key: "payment-request",
+          title: "Payment Request",
+          image: "/landing/landing-petty.webp",
+          alt: home.outcome.cardAlts[1],
+          // Added design tokens for the second card
+          icon: "receipt_long" as IconName,
+          bgColor: "bg-[#0f2d37]",
+          iconTextColor: "text-[#0f2d37]",
+          href: "https://www.youtube.com/watch?v=fucuzlKQwDU",
+        },
+      ],
+    },
+    helpsYou: {
+      title: home.helpsYou.title,
+      cards: (["check_circle", "sync", "credit_card"] as IconName[]).map((icon, i) => ({
+        icon,
+        alt: home.helpsYou.cards[i].alt,
+        body: home.helpsYou.cards[i].body,
+      })),
+    },
+    demo: {
+      badge: home.demo.badge,
+      title: home.demo.title,
+      // No line under the title today; the section still draws the (empty) paragraph.
+      subtitle: "",
+      play: home.demo.play,
+      frameTitle: home.demo.frameTitle,
+      videoUrl: "https://www.youtube.com/embed/LZVNOp6YTzE",
+    },
+    keepMeUpdated: {
+      eyebrow: home.keepMeUpdated.eyebrow,
+      title: home.keepMeUpdated.title,
+      buttonText: home.keepMeUpdated.button,
+      backgroundImage: "/landing/sky.webp",
+      mascotImage: "/landing/super.webp",
+      mascotAlt: home.keepMeUpdated.mascotAlt,
+    },
+  };
+}
+
+export type LandingContent = ReturnType<typeof landingContent>;

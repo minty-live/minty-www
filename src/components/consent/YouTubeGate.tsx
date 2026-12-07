@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "@/i18n/LocaleLink";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { withLink } from "@/i18n/withLink";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { useConsent } from "./ConsentProvider";
@@ -17,6 +19,7 @@ export default function YouTubeGate({
   className?: string;
 }) {
   const { consent, save } = useConsent();
+  const t = useDict().shared.consent;
   const allowYouTube = () =>
     save({ functional: false, analytics: false, ...consent, marketing: true });
 
@@ -28,10 +31,11 @@ export default function YouTubeGate({
       )}
     >
       <p className="max-w-[420px] text-sm leading-relaxed text-white">
-        This video is hosted by YouTube, which may set cookies.{" "}
-        <Link href={siteConfig.cookieUrl} className="font-semibold underline">
-          Cookie Policy
-        </Link>
+        {withLink(t.gateText, (words) => (
+          <Link href={siteConfig.cookieUrl} className="font-semibold underline">
+            {words}
+          </Link>
+        ))}
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <button
@@ -39,14 +43,14 @@ export default function YouTubeGate({
           onClick={onPlayOnce}
           className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-ink hover:bg-mint-soft"
         >
-          Play this video
+          {t.playOnce}
         </button>
         <button
           type="button"
           onClick={allowYouTube}
           className="inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold text-white shadow-[inset_0_0_0_1.5px_rgba(255,255,255,.7)] hover:bg-white/10"
         >
-          Always allow YouTube
+          {t.alwaysAllow}
         </button>
       </div>
     </div>

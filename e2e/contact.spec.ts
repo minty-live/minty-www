@@ -126,7 +126,7 @@ test("a non-English character in the email is refused as it is typed", async ({ 
   );
 });
 
-test("the API refuses bad fields with 422 and one sentence per field", async ({
+test("the API refuses bad fields with 422 and one problem code per field", async ({
   request,
   baseURL,
 }) => {

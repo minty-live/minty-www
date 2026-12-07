@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Container from "@/components/ui/Container";
 import { getStartedContent } from "@/config/get-started";
+import { useDict } from "@/i18n/DictionaryProvider";
 import { cn } from "@/lib/utils";
 import VideoPlayer from "@/components/get-started/VideoPlayer";
 import FadeContent from "@/animations/landing/fadeanim";
@@ -13,7 +14,8 @@ import { highlightXero } from "@/components/ui/XeroText";
  * plus a single-column accordion. Sits between the guide groups and the FAQ.
  */
 export default function XeroGuideSection() {
-  const { xeroGuide } = getStartedContent;
+  const t = useDict();
+  const { xeroGuide } = getStartedContent(t);
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
@@ -78,7 +80,8 @@ export default function XeroGuideSection() {
                       onClick={() => setOpenId(isOpen ? null : item.id)}
                     >
                       <span className="flex-1 text-[14px] md:text-base font-semibold text-teal-deep leading-[1.4] md:leading-6">
-                        Q. {item.question}
+                        {`${t.xero.questionPrefix} `}
+                        {item.question}
                       </span>
                       <span
                         aria-hidden="true"

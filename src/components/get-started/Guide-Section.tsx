@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
 import { getStartedContent, parseGuideCode } from "@/config/get-started";
+import { useDict } from "@/i18n/DictionaryProvider";
 import type { GuideGroup, GuideItem } from "@/config/get-started";
 import { cn } from "@/lib/utils";
 import Icon from "@/components/ui/Icon";
@@ -16,7 +17,7 @@ import { highlightXero } from "@/components/ui/XeroText";
 const isModule = (group: GuideGroup) => group.items.length > 0;
 
 export default function GuidesSection() {
-  const { guideGroups } = getStartedContent;
+  const { guideGroups } = getStartedContent(useDict());
 
   // The banner group carries no guides, so it is not a module and must not take a number.
   const modules = guideGroups.filter(isModule);
@@ -85,10 +86,11 @@ export default function GuidesSection() {
 
 /** Desktop-only jump list. Plain anchors, so it works with no JavaScript. */
 function ModuleRail({ modules }: { modules: GuideGroup[] }) {
+  const t = useDict().learning.rail;
   return (
-    <nav aria-label="Guide modules" className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
+    <nav aria-label={t.label} className="hidden lg:block lg:sticky lg:top-24 lg:self-start">
       <p className="mb-3 text-[12px] font-bold uppercase tracking-[0.12em] text-ink-muted">
-        Modules
+        {t.heading}
       </p>
       <ol className="space-y-0.5">
         {modules.map((group, index) => (
@@ -161,6 +163,7 @@ function GuideRow({
   onToggle: (code: string | null) => void;
 }) {
   const { step } = parseGuideCode(item.code);
+  const comingSoon = useDict().learning.comingSoon;
 
   // A guide that has not been filmed yet is a plain <div>, never a disabled <button>, so it
   // stays out of the tab order entirely rather than being a focus stop that does nothing.
@@ -179,7 +182,7 @@ function GuideRow({
           )}
         </span>
         <span className="flex-none rounded-full bg-cream px-2.5 py-1 text-[12px] font-bold uppercase tracking-wide text-ink-soft">
-          Coming soon
+          {comingSoon}
         </span>
       </li>
     );

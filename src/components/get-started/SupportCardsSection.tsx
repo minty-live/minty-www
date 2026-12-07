@@ -1,11 +1,13 @@
 import Link from "@/i18n/LocaleLink";
 import Container from "@/components/ui/Container";
-import { getStartedContent } from "@/config/get-started";
+import type { GetStartedContent } from "@/config/get-started";
 import FadeContent from "@/animations/landing/fadeanim";
 
-export default function SupportCardsSection() {
-  const { faqSection } = getStartedContent;
-
+export default function SupportCardsSection({
+  faqSection,
+}: {
+  faqSection: GetStartedContent["faqSection"];
+}) {
   return (
     <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>
       <section className="bg-[#F4F7F9] py-12 md:py-20 font-sans">

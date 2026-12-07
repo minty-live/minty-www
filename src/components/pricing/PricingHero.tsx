@@ -1,7 +1,8 @@
 import Image from "next/image";
 import AnimatedContent from "@/animations/landing/heroanim";
+import type { Dictionary } from "@/content/types";
 
-export default function PricingHero() {
+export default function PricingHero({ t }: { t: Dictionary["pricing"]["hero"] }) {
   return (
     <AnimatedContent
       distance={100}
@@ -19,11 +20,9 @@ export default function PricingHero() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
           <div className="lg:col-span-7 max-w-[550px]">
             <h1 className="text-[32px] md:text-[48px] text-white font-extrabold tracking-tight leading-tight mb-3">
-              Minty Pricing Plans
+              {t.title}
             </h1>
-            <p className="text-white/90 text-sm md:text-base max-w-[480px]">
-              One subscription. Every daily-closing tool you need.
-            </p>
+            <p className="text-white/90 text-sm md:text-base max-w-[480px]">{t.subtitle}</p>
           </div>
 
           <div
@@ -47,7 +46,7 @@ export default function PricingHero() {
           >
             <Image
               src="/pricing/minty-hero-cat.webp"
-              alt="Minty Superhero Mascot"
+              alt={t.imageAlt}
               width={720}
               height={720}
               preload

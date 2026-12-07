@@ -4,73 +4,85 @@ import { useState } from "react";
 import Image from "next/image";
 import Button from "@/components/ui/Button";
 import { siteConfig } from "@/config/site";
-import { PLANS, SECOND_MODULE_EXTRA, TRIAL_DAYS, perMonth, price } from "@/config/pricing";
+import { PLANS, PRICE_VARS, SECOND_MODULE_EXTRA, perMonth, price } from "@/config/pricing";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { fmt, fmtParts } from "@/i18n/format";
+import type { Dictionary } from "@/content/types";
 import AnimatedContent from "@/animations/landing/heroanim";
 
-const pricingPlans = [
-  {
-    id: "petty-cash",
-    title: PLANS.pettyCash.name,
-    description:
-      "Track every dollar in and out of the till — receipts, floats, and daily reconciliation.",
-    illustrationSrc: "/pricing/sub-petty-cash.webp",
-    crossedText: perMonth(PLANS.pettyCash.monthly),
-    currentPrice: "Free",
-    subText: "per shop, billed monthly\nSingle service subscription.",
-    trialText: `Free trial for the first ${TRIAL_DAYS} days, then ${perMonth(PLANS.pettyCash.monthly)}.`,
-    featuresHeading: "What you get:",
-    features: [
-      "Daily petty cash",
-      "Cash flow & PDF report",
-      "Xero sync (cash entries)",
-      "Team invites & roles",
-    ],
-    isPopular: false,
-  },
-  {
-    id: "payment-request",
-    title: PLANS.paymentRequest.name,
-    description: "Request supplier payments, log what you paid, and never miss a due date.",
-    illustrationSrc: "/pricing/sub-bill-payment.webp",
-    crossedText: perMonth(PLANS.paymentRequest.monthly),
-    currentPrice: "Free",
-    subText: "per shop, billed monthly\nSingle service subscription.",
-    trialText: `Free trial for the first ${TRIAL_DAYS} days, then ${perMonth(PLANS.paymentRequest.monthly)}.`,
-    featuresHeading: "What you get:",
-    features: [
-      "Payment scheduling & reminder",
-      "Supplier & vendor directory",
-      "Payment logging & proof upload",
-      "Payables & PDF reports",
-      "Xero sync (bills & payments)",
-      "Team invites & roles",
-    ],
-    isPopular: false,
-  },
-  {
-    id: "super-minty",
-    title: PLANS.superMinty.name,
-    description: `Both services, one bill — add the second for just ${price(SECOND_MODULE_EXTRA)} more.`,
-    illustrationSrc: "/pricing/sub-super-minty.webp",
-    crossedText: perMonth(PLANS.superMinty.monthly),
-    currentPrice: "Free",
-    subText: `${PLANS.pettyCash.name} + ${PLANS.paymentRequest.name}, billed monthly.`,
-    trialText: `Free trial for the first ${TRIAL_DAYS} days, then ${perMonth(PLANS.superMinty.monthly)}.`,
-    featuresHeading: "Everything in both services:",
-    features: [
-      `Everything from ${PLANS.pettyCash.name}`,
-      `Everything from ${PLANS.paymentRequest.name}`,
-      "Xero sync (full)",
-      "Multi-shop management",
-      "Team invites & roles",
-    ],
-    isPopular: true,
-    badgeText: "Best Value",
-  },
-];
+/** Every value pricing text can fill in, "/mo" in the page's language. */
+function priceVars(t: Dictionary) {
+  const suffix = t.shared.price.perMonth;
+  return {
+    ...PRICE_VARS,
+    extra: price(SECOND_MODULE_EXTRA),
+    pricePerMonth: perMonth(PLANS.pettyCash.monthly, suffix),
+    superPricePerMonth: perMonth(PLANS.superMinty.monthly, suffix),
+  };
+}
+
+/** The three plan cards: prices and names from src/config/pricing.ts, words from the dictionary. */
+function buildPlans(t: Dictionary) {
+  const g = t.pricing.grid;
+  const suffix = t.shared.price.perMonth;
+  const vars = priceVars(t);
+  const trial = (monthly: number) => fmt(g.trial, { ...vars, price: price(monthly) });
+  return [
+    {
+      id: "petty-cash",
+      title: PLANS.pettyCash.name,
+      description: g.pettyCash.description,
+      illustrationSrc: "/pricing/sub-petty-cash.webp",
+      crossedText: perMonth(PLANS.pettyCash.monthly, suffix),
+      currentPrice: g.free,
+      subText: g.single.subText,
+      trialText: trial(PLANS.pettyCash.monthly),
+      featuresHeading: g.single.featuresHeading,
+      features: g.pettyCash.features,
+      isPopular: false,
+      badgeText: undefined as string | undefined,
+    },
+    {
+      id: "payment-request",
+      title: PLANS.paymentRequest.name,
+      description: g.paymentRequest.description,
+      illustrationSrc: "/pricing/sub-bill-payment.webp",
+      crossedText: perMonth(PLANS.paymentRequest.monthly, suffix),
+      currentPrice: g.free,
+      subText: g.single.subText,
+      trialText: trial(PLANS.paymentRequest.monthly),
+      featuresHeading: g.single.featuresHeading,
+      features: g.paymentRequest.features,
+      isPopular: false,
+      badgeText: undefined as string | undefined,
+    },
+    {
+      id: "super-minty",
+      title: PLANS.superMinty.name,
+      description: fmt(g.superMinty.description, vars),
+      illustrationSrc: "/pricing/sub-super-minty.webp",
+      crossedText: perMonth(PLANS.superMinty.monthly, suffix),
+      currentPrice: g.free,
+      subText: fmt(g.superMinty.subText, vars),
+      trialText: trial(PLANS.superMinty.monthly),
+      featuresHeading: g.superMinty.featuresHeading,
+      features: [
+        fmt(g.superMinty.everythingFrom, { plan: PLANS.pettyCash.name }),
+        fmt(g.superMinty.everythingFrom, { plan: PLANS.paymentRequest.name }),
+        ...g.superMinty.features,
+      ],
+      isPopular: true,
+      badgeText: g.superMinty.badge as string | undefined,
+    },
+  ];
+}
 
 export default function PricingGrid() {
   const [selectedPlan, setSelectedPlan] = useState<string>("super-minty");
+  const t = useDict();
+  const g = t.pricing.grid;
+  const pricingPlans = buildPlans(t);
+  const vars = priceVars(t);
 
   return (
     <AnimatedContent
@@ -88,7 +100,7 @@ export default function PricingGrid() {
       <section className="max-w-[1400px] mx-auto px-4 mb-16">
         <div className="flex justify-center mb-12">
           <span className="bg-white border border-gray-100 text-ink-deep text-[13px] font-bold px-6 py-2.5 rounded-full shadow-md tracking-wide">
-            Subscription Types
+            {g.label}
           </span>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 items-stretch">
@@ -147,7 +159,7 @@ export default function PricingGrid() {
                     <span
                       className={`font-bold text-2xl relative ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-500"}`}
                     >
-                      <span className="sr-only">Usually </span>
+                      <span className="sr-only">{g.usually}</span>
                       {plan.crossedText}
                       <span className="absolute left-0 top-1/2 w-full h-[2.5px] bg-[#FF5E5E] -translate-y-1/2 rounded-sm" />
                     </span>
@@ -158,7 +170,7 @@ export default function PricingGrid() {
                           : "text-teal-deep font-extrabold text-3xl"
                       }
                     >
-                      <span className="sr-only">, now </span>
+                      <span className="sr-only">{g.now}</span>
                       {plan.currentPrice}
                     </span>
                   </div>
@@ -180,7 +192,7 @@ export default function PricingGrid() {
                     external
                     className={`w-full py-3 font-semibold text-sm mb-8 ${isSelected ? "bg-ink-deep text-white hover:bg-[#1A4B5D]" : "bg-[#ECF2F5] text-ink-deep hover:bg-[#E1EAEB]"}`}
                   >
-                    Join Waitlist
+                    {g.joinWaitlist}
                   </Button>
 
                   <div
@@ -226,10 +238,9 @@ export default function PricingGrid() {
         </div>
 
         <p className="text-center text-gray-600 text-xs max-w-[800px] mx-auto mb-16 leading-normal mt-8">
-          *Prices in HKD, billed monthly per shop. Subscribe to one service for{" "}
-          {perMonth(PLANS.pettyCash.monthly)}, or add the second for just{" "}
-          {price(SECOND_MODULE_EXTRA)} more — the {PLANS.superMinty.name} bundle at{" "}
-          {perMonth(PLANS.superMinty.monthly)}.
+          {fmtParts(g.note, vars, {
+            spaceApart: ["pricePerMonth", "extra", "superPricePerMonth"],
+          })}
         </p>
       </section>
     </AnimatedContent>

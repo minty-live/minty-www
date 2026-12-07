@@ -5,22 +5,38 @@ import GetStartedHeroSection from "@/components/get-started/Hero-Section";
 import GuidesSection from "@/components/get-started/Guide-Section";
 import SupportCardsSection from "@/components/get-started/SupportCardsSection";
 import { pageMetadata } from "@/lib/metadata";
+import { getStartedContent } from "@/config/get-started";
+import DictionaryProvider from "@/i18n/DictionaryProvider";
+import { getDictionary } from "@/content";
+import { localeBySegment } from "@/i18n/locales";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Learning",
-  description:
-    "Short video guides to Daily Minty: setting up your store, connecting Xero, the daily closing, publishing it, and payment requests.",
-  path: "/resources/learning",
-});
+type Props = { params: Promise<{ lang: string }> };
 
-export default function GetStartedPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  return pageMetadata({
+    ...t.learning.meta,
+    path: "/resources/learning",
+    t,
+    locale: localeBySegment(lang),
+  });
+}
+
+export default async function GetStartedPage({ params }: Props) {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  const { faqSection } = getStartedContent(t);
   return (
     <>
       <Navbar />
       <main className="bg-white min-h-screen">
-        <GetStartedHeroSection />
-        <GuidesSection />
-        <SupportCardsSection />
+        {/* The guide list reads both: the curriculum (learning) and the Xero guide's words. */}
+        <DictionaryProvider value={{ learning: t.learning, xero: t.xero }}>
+          <GetStartedHeroSection />
+          <GuidesSection />
+          <SupportCardsSection faqSection={faqSection} />
+        </DictionaryProvider>
       </main>
       <Footer />
     </>

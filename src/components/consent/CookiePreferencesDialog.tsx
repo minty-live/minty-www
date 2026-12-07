@@ -2,29 +2,17 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "@/i18n/LocaleLink";
+import { useDict } from "@/i18n/DictionaryProvider";
+import { withLink } from "@/i18n/withLink";
 import Button from "@/components/ui/Button";
 import Icon from "@/components/ui/Icon";
 import { siteConfig } from "@/config/site";
 import { ALL_OPTIONAL, NECESSARY_ONLY, type Consent } from "@/lib/consent";
 import { useConsent } from "./ConsentProvider";
 
-const CATEGORIES: { key: keyof Consent; title: string; body: string }[] = [
-  {
-    key: "functional",
-    title: "Functional",
-    body: "Remember choices that make the site easier to use. This site uses none today.",
-  },
-  {
-    key: "analytics",
-    title: "Analytics",
-    body: "Help us understand how the site is used. This site uses none today.",
-  },
-  {
-    key: "marketing",
-    title: "Marketing",
-    body: "Videos hosted by YouTube, which can set its own cookies. Off, each video asks before it loads.",
-  },
-];
+// The optional categories, in the Cookie Policy's order (§5); their names and text are the
+// dictionary's shared.consent (the names stay the policy's own in every language).
+const CATEGORIES = ["functional", "analytics", "marketing"] as const satisfies (keyof Consent)[];
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -35,6 +23,7 @@ export default function CookiePreferencesDialog({ onClose }: { onClose: () => vo
   const [draft, setDraft] = useState<Consent>(consent ?? NECESSARY_ONLY);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const t = useDict().shared.consent;
 
   // Focus moves in on open and back to whatever opened the dialog on close; Tab stays inside.
   useEffect(() => {
@@ -86,42 +75,41 @@ export default function CookiePreferencesDialog({ onClose }: { onClose: () => vo
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-xl font-extrabold text-ink-deep">
-            Manage cookies
+            {t.manageCookies}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.close}
             className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-ink-muted hover:bg-mint-soft hover:text-ink"
           >
             <Icon name="close" width={24} height={24} />
           </button>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-          Choose which optional technologies this site may use. You can change this at any time from
-          Manage cookies at the foot of every page. Details are in our{" "}
-          <Link
-            href={siteConfig.cookieUrl}
-            onClick={onClose}
-            className="font-semibold text-teal-deep underline"
-          >
-            Cookie Policy
-          </Link>
-          .
+          {withLink(t.dialogText, (words) => (
+            <Link
+              href={siteConfig.cookieUrl}
+              onClick={onClose}
+              className="font-semibold text-teal-deep underline"
+            >
+              {words}
+            </Link>
+          ))}
         </p>
 
         <ul className="mt-4 divide-y divide-line-soft border-y border-line-soft">
           <li className="flex min-h-11 items-start justify-between gap-4 py-3">
             <div className="min-w-0">
-              <p className="text-[15px] font-bold text-ink">Necessary</p>
-              <p className="text-sm text-ink-muted">
-                Run the site and keep it secure, such as limiting how often the contact form can be
-                sent.
-              </p>
+              <p className="text-[15px] font-bold text-ink">{t.necessary}</p>
+              <p className="text-sm text-ink-muted">{t.necessaryBody}</p>
             </div>
-            <span className="shrink-0 pt-0.5 text-sm font-semibold text-teal-deep">Always on</span>
+            <span className="shrink-0 pt-0.5 text-sm font-semibold text-teal-deep">
+              {t.alwaysOn}
+            </span>
           </li>
-          {CATEGORIES.map((c) => {
+          {CATEGORIES.map((key) => {
+            const c = { key, title: t[key], body: t[`${key}Body`] };
             const id = `${titleId}-${c.key}`;
             return (
               <li key={c.key}>
@@ -158,13 +146,13 @@ export default function CookiePreferencesDialog({ onClose }: { onClose: () => vo
             className="flex-1 basis-full md:basis-0"
             onClick={() => save(draft)}
           >
-            Save choices
+            {t.save}
           </Button>
           <Button variant="ghost" size="sm" className="flex-1" onClick={() => save(ALL_OPTIONAL)}>
-            Accept all
+            {t.acceptAll}
           </Button>
           <Button variant="ghost" size="sm" className="flex-1" onClick={() => save(NECESSARY_ONLY)}>
-            Reject optional
+            {t.rejectOptional}
           </Button>
         </div>
       </div>

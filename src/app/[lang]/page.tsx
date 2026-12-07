@@ -9,26 +9,32 @@ import HelpsYouSection from "@/components/landing/HelpsYouSection";
 import DemoSection from "@/components/landing/DemoSection";
 import KeepMeUpdatedSection from "@/components/landing/KeepMeUpdatedSection";
 import { pageMetadata } from "@/lib/metadata";
+import { getDictionary } from "@/content";
+import { localeBySegment } from "@/i18n/locales";
+import { landingContent } from "@/config/landing";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Daily Minty",
-  description:
-    "Daily Minty makes daily cash closing simple. Petty cash, payment requests and Xero sync in one calm dashboard for small business owners.",
-  path: "/",
-});
+type Props = { params: Promise<{ lang: string }> };
 
-export default function HomePage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  return pageMetadata({ ...t.home.meta, path: "/", t, locale: localeBySegment(lang) });
+}
+
+export default async function HomePage({ params }: Props) {
+  const { lang } = await params;
+  const landing = landingContent(await getDictionary(lang));
   return (
     <>
       <Navbar />
       <main>
-        <HeroSection />
-        <DemoSection />
-        <ProblemSection />
-        <OutcomeSection />
-        <HowItWorksSection />
-        <HelpsYouSection />
-        <KeepMeUpdatedSection />
+        <HeroSection hero={landing.hero} />
+        <DemoSection demo={landing.demo} />
+        <ProblemSection problem={landing.problem} />
+        <OutcomeSection outcome={landing.outcome} />
+        <HowItWorksSection how={landing.how} />
+        <HelpsYouSection helpsYou={landing.helpsYou} />
+        <KeepMeUpdatedSection keepMeUpdated={landing.keepMeUpdated} />
       </main>
       <Footer />
     </>

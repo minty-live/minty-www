@@ -16,8 +16,18 @@ export const PLANS = {
 /** "HKD 280" */
 export const price = (amount: number) => formatPrice(amount, CURRENCY);
 
-/** "HKD 280/mo" */
-export const perMonth = (amount: number) => `${price(amount)}/mo`;
+/** "HKD 280/mo": the suffix is the page's language's (shared.price.perMonth in the dictionary). */
+export const perMonth = (amount: number, suffix = "/mo") => `${price(amount)}${suffix}`;
+
+/** The values pricing text fills in through its {marks} (src/content/en/pricing.ts). */
+export const PRICE_VARS = {
+  pettyCash: PLANS.pettyCash.name,
+  paymentRequest: PLANS.paymentRequest.name,
+  superMinty: PLANS.superMinty.name,
+  price: price(PLANS.pettyCash.monthly),
+  superPrice: price(PLANS.superMinty.monthly),
+  days: TRIAL_DAYS,
+};
 
 /** What the second module adds on top of the first: HKD 120. */
 export const SECOND_MODULE_EXTRA = PLANS.superMinty.monthly - PLANS.pettyCash.monthly;

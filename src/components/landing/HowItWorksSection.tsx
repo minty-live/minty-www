@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Container from "@/components/ui/Container";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import FadeContent from "@/animations/landing/fadeanim";
 
-export default function HowItWorksSection() {
-  const { how } = landingContent;
-
+export default function HowItWorksSection({ how }: { how: LandingContent["how"] }) {
   return (
     <FadeContent blur={true} duration={1000} ease="ease-out" initialOpacity={0}>
       <section id="how" className="bg-white py-12 md:py-20 text-center" aria-labelledby="how-title">

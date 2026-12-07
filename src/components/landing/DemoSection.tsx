@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useRef } from "react";
 import Container from "@/components/ui/Container";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import FadeContent from "@/animations/landing/fadeanim";
 import { useMarketingAllowed } from "@/components/consent/ConsentProvider";
 import YouTubeGate from "@/components/consent/YouTubeGate";
-export default function DemoSection() {
-  const { demo } = landingContent;
+export default function DemoSection({ demo }: { demo: LandingContent["demo"] }) {
   const [isPlaying, setIsPlaying] = useState(false);
   // "Play this video" on the cookie gate: this one video, this once (Cookie Policy §6).
   const [playOnce, setPlayOnce] = useState(false);
@@ -74,7 +73,7 @@ export default function DemoSection() {
                 width="100%"
                 height="100%"
                 src={`${demo.videoUrl}?autoplay=1&mute=1`}
-                title="Minty Demo"
+                title={demo.frameTitle}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
                 className="w-full h-full border-0"
@@ -83,7 +82,7 @@ export default function DemoSection() {
               <button
                 onClick={() => setIsPlaying(true)}
                 className="w-full h-full relative block group overflow-hidden"
-                aria-label="Play demo video"
+                aria-label={demo.play}
               >
                 {/* Background: YouTube Thumbnail with Dark Overlay */}
                 <div

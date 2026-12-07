@@ -5,22 +5,38 @@ import PricingHero from "@/components/pricing/PricingHero";
 import PricingGrid from "@/components/pricing/PricingGrid";
 import PricingFAQSupport from "@/components/pricing/PricingFaq";
 import { pageMetadata } from "@/lib/metadata";
-import { PLANS, TRIAL_DAYS, price } from "@/config/pricing";
+import { PRICE_VARS } from "@/config/pricing";
+import DictionaryProvider from "@/i18n/DictionaryProvider";
+import { getDictionary } from "@/content";
+import { localeBySegment } from "@/i18n/locales";
+import { fmt } from "@/i18n/format";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Pricing",
-  description: `${PLANS.pettyCash.name} or ${PLANS.paymentRequest.name} for ${price(PLANS.pettyCash.monthly)} a month per shop, or both as ${PLANS.superMinty.name} for ${price(PLANS.superMinty.monthly)}. Every plan starts with a ${TRIAL_DAYS}-day free trial.`,
-  path: "/pricing",
-});
+type Props = { params: Promise<{ lang: string }> };
 
-export default function PricingPage() {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
+  return pageMetadata({
+    title: t.pricing.meta.title,
+    description: fmt(t.pricing.meta.description, PRICE_VARS),
+    path: "/pricing",
+    t,
+    locale: localeBySegment(lang),
+  });
+}
+
+export default async function PricingPage({ params }: Props) {
+  const { lang } = await params;
+  const t = await getDictionary(lang);
   return (
     <div className="min-h-screen flex flex-col bg-[#F9FBFC]">
       <Navbar />
       <main className="grow pt-6 md:pt-10 pb-0 font-sans">
-        <PricingHero />
-        <PricingGrid />
-        <PricingFAQSupport />
+        <DictionaryProvider value={{ pricing: t.pricing }}>
+          <PricingHero t={t.pricing.hero} />
+          <PricingGrid />
+          <PricingFAQSupport t={t.pricing.support} />
+        </DictionaryProvider>
       </main>
       <Footer />
     </div>

@@ -4,12 +4,11 @@ import { useState } from "react";
 import Image from "next/image";
 import Container from "@/components/ui/Container";
 import VideoModal from "@/components/ui/VideoModal";
-import { landingContent } from "@/config/landing";
+import type { LandingContent } from "@/config/landing";
 import Icon from "@/components/ui/Icon";
 import FadeContent from "@/animations/landing/fadeanim";
 
-export default function OutcomeSection() {
-  const { outcome } = landingContent;
+export default function OutcomeSection({ outcome }: { outcome: LandingContent["outcome"] }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCard, setSelectedCard] = useState<{ title: string; href: string } | null>(null);
   const cardThemeStyles = [
@@ -38,7 +37,7 @@ export default function OutcomeSection() {
             {/* Section Header */}
             <div className="flex flex-col items-center text-center mb-12">
               <span className="bg-[#bfeae0] text-teal-deep text-xs font-bold tracking-wider px-4 py-1.5 rounded-full uppercase mb-4">
-                The Solution
+                {outcome.tag}
               </span>
               <div className="bg-white px-8 py-4 rounded-full shadow-xs max-w-xl">
                 <h2

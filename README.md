@@ -16,17 +16,21 @@ npm run dev                    # http://localhost:3000
 
 | URL                           | What                                                                                                         | Copy lives in                                             |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `/`                           | landing                                                                                                      | `src/config/landing.ts`                                   |
-| `/pricing`                    | plans and module tiles (names and prices: `src/config/pricing.ts`, which mirrors the subscription catalogue) | `src/components/pricing/PricingGrid.tsx`                  |
-| `/resources/learning`         | getting-started guides (YouTube embeds, behind the cookie choice: `docs/features/site.md`)                   | `src/config/get-started.ts`                               |
-| `/resources/faq`              | FAQ                                                                                                          | `src/config/faq.ts`                                       |
-| `/resources/xero-integration` | how the Xero sync works (in the sitemap, not the nav)                                                        | `src/config/xero-integration.ts`                          |
-| `/resources/contact`          | the contact form                                                                                             | `src/components/contact/ContactFormSection.tsx`           |
+| `/`                           | landing                                                                                                      | `src/content/en/home.ts`                                  |
+| `/pricing`                    | plans and module tiles (names and prices: `src/config/pricing.ts`, which mirrors the subscription catalogue) | `src/content/en/pricing.ts`                               |
+| `/resources/learning`         | getting-started guides (YouTube embeds, behind the cookie choice: `docs/features/site.md`)                   | `src/content/en/learning.ts`                              |
+| `/resources/faq`              | FAQ                                                                                                          | `src/content/en/faq.ts`                                   |
+| `/resources/xero-integration` | how the Xero sync works (in the sitemap, not the nav)                                                        | `src/content/en/xero.ts`                                  |
+| `/resources/contact`          | the contact form                                                                                             | `src/content/en/contact.ts`                               |
 | `/api/contact`                | POST only; validates, rate-limits, sends via Graph                                                           | `src/app/api/contact/route.ts`, `src/lib/graph-mailer.ts` |
 
-The navbar and footer are data: `src/config/nav.ts` and `footer.ts`. `sitemap.ts` and
-`robots.ts` are generated from `src/config/site.ts`, which also holds the brand name, tagline,
-the waitlist and login URLs and the contact address. Brand colours, fonts, shadows and
+Every page is also in Traditional Chinese (Hong Kong) at `/zh-hk/...` (2026-12-07). The words
+of each language are in `src/content/<lang>/` (English is the source; `zh-hk` is generated from
+the translation workbook by `npm run i18n:import`); images, links, prices and ids stay in
+`src/config/`. See docs/features/site.md, "Languages". The navbar and footer are data:
+`src/config/nav.ts` and `footer.ts`. `sitemap.ts` and `robots.ts` are generated from
+`src/config/site.ts`, which also holds the brand name, the waitlist and login URLs and the
+contact address. Brand colours, fonts, shadows and
 animations are Tailwind tokens in the `@theme` block of `src/app/globals.css` (there is no
 `tailwind.config.ts` since Tailwind 4).
 
@@ -37,7 +41,7 @@ animations are Tailwind tokens in the `@theme` block of `src/app/globals.css` (t
 | `src/app/`        | routes: marketing pages under `[lang]/` (English served un-prefixed), the Legal centre under `(legal)/`; both root layouts render `components/layout/RootDocument.tsx` (site metadata)          |
 | `src/components/` | by page: `landing/`, `pricing/`, `get-started/`, `support/`, `contact/`, `xero/`; shared `layout/` and `ui/`                                                                                    |
 | `src/i18n/`       | the language list, `localizedHref` and `LocaleLink` (docs/features/site.md, "Languages")                                                                                                        |
-| `src/config/`     | page copy and link tables — edit these, not the components                                                                                                                                      |
+| `src/config/`     | what every language shares: images, links, prices, ids, layout                                                                                                                                  |
 | `src/animations/` | GSAP entrance animations                                                                                                                                                                        |
 | `src/lib/`        | `graph-mailer.ts`, `rate-limit.ts`, `contactRules.ts` (the form's rules, shared with the API), `money.ts` (`HKD 280`), `metadata.ts` (each page's title, canonical and social card), `utils.ts` |
 | `scripts/`        | `icons.mjs` - regenerates `src/components/ui/iconPaths.ts` (Material Symbols Rounded)                                                                                                           |

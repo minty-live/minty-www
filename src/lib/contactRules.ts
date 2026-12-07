@@ -2,9 +2,11 @@
 // which checks as you type) and the API (src/app/api/contact/route.ts, which is the gate). No
 // React here: the route imports it.
 //
-// Messages follow Part 11: say what is wrong, then what to do, never "Invalid" or "required".
+// Since 2026-12-03 a problem is a CODE, not a sentence: the API answers in no language, and the
+// form shows the code in the page's (src/content/<lang>/contact.ts, `problems`). The wording still
+// follows Part 11: say what is wrong, then what to do, never "Invalid" or "required".
 
-import { EMAIL_ASCII_HINT, hasNonAsciiEmailChar, isEmail } from "./email";
+import { hasNonAsciiEmailChar, isEmail } from "./email";
 
 export type ContactField = "name" | "email" | "businessName" | "topic" | "message";
 
@@ -23,41 +25,25 @@ export const MAX_LENGTHS: Record<ContactField, number> = {
   message: 5000,
 };
 
-export const TOPICS = [
-  "Getting started",
-  "Billing & pricing",
-  "Technical issue",
-  "Xero / integrations",
-  "Something else",
-];
+/**
+ * The topics, as the codes the form sends. Their labels are the dictionary's (contact.form.topics);
+ * the e-mail to the team uses the English one. A code, so translating a label never breaks the
+ * check below (until 2026-12-03 the form sent the English label and the API compared it).
+ */
+export const TOPIC_CODES = ["getting-started", "billing", "technical", "xero", "other"] as const;
+export type TopicCode = (typeof TOPIC_CODES)[number];
 
-const EMPTY: Record<ContactField, string> = {
-  name: "Your name is still empty. Add your name to continue.",
-  email: "The email is still empty. Add your email so we can reply.",
-  businessName: "",
-  topic: "No topic is picked yet. Pick the one closest to your question.",
-  message: "The message is still empty. Tell us how we can help.",
-};
+export function isTopicCode(value: string): value is TopicCode {
+  return (TOPIC_CODES as readonly string[]).includes(value);
+}
 
-const SUBJECT: Record<ContactField, string> = {
-  name: "Your name",
-  email: "The email",
-  businessName: "The business name",
-  topic: "The topic",
-  message: "The message",
-};
-
-/** Shown in the summary's links: "Your name", "Email" ... */
-export const FIELD_LABELS: Record<ContactField, string> = {
-  name: "Your name",
-  email: "Email",
-  businessName: "Business name",
-  topic: "Topic",
-  message: "How can we help?",
-};
-
-export const EMAIL_INCOMPLETE =
-  "This email looks unfinished. Check it reads like name@business.com.";
+/** What is wrong with a field: the form turns it into a sentence in the page's language. */
+export type FieldProblem =
+  | { code: "empty" }
+  | { code: "emailAscii" }
+  | { code: "tooLong"; max: number }
+  | { code: "badTopic" }
+  | { code: "emailIncomplete" };
 
 /**
  * The one problem with a field's value, or null. `stage`:
@@ -70,26 +56,25 @@ export function fieldProblem(
   field: ContactField,
   rawValue: string,
   stage: "typing" | "left" | "submitted",
-): string | null {
+): FieldProblem | null {
   const value = rawValue.trim();
   if (!value) {
-    return stage === "submitted" && REQUIRED.has(field) ? EMPTY[field] : null;
+    return stage === "submitted" && REQUIRED.has(field) ? { code: "empty" } : null;
   }
-  if (field === "email" && hasNonAsciiEmailChar(value)) return EMAIL_ASCII_HINT;
+  if (field === "email" && hasNonAsciiEmailChar(value)) return { code: "emailAscii" };
   const max = MAX_LENGTHS[field];
-  if (value.length > max) {
-    return `${SUBJECT[field]} is over ${max.toLocaleString("en-US")} characters. Shorten it to ${max.toLocaleString("en-US")} or fewer.`;
-  }
-  if (field === "topic" && !TOPICS.includes(value)) {
-    return "That topic is not one of ours. Pick one from the list.";
-  }
-  if (field === "email" && stage !== "typing" && !isEmail(value)) return EMAIL_INCOMPLETE;
+  if (value.length > max) return { code: "tooLong", max };
+  if (field === "topic" && !isTopicCode(value)) return { code: "badTopic" };
+  if (field === "email" && stage !== "typing" && !isEmail(value))
+    return { code: "emailIncomplete" };
   return null;
 }
 
 /** Every field's problem at submit time; empty when the message can be sent. */
-export function contactProblems(values: ContactValues): Partial<Record<ContactField, string>> {
-  const out: Partial<Record<ContactField, string>> = {};
+export function contactProblems(
+  values: ContactValues,
+): Partial<Record<ContactField, FieldProblem>> {
+  const out: Partial<Record<ContactField, FieldProblem>> = {};
   for (const field of CONTACT_FIELDS) {
     const problem = fieldProblem(field, values[field] ?? "", "submitted");
     if (problem) out[field] = problem;
@@ -97,5 +82,6 @@ export function contactProblems(values: ContactValues): Partial<Record<ContactFi
   return out;
 }
 
-/** The sentence a refused submit leads with when more than one field needs attention. */
-export const SUMMARY_LEAD = "A few details need another look before this can send.";
+/** The API's error codes (src/app/api/contact/route.ts); the form says each in the page's language. */
+export type ContactErrorCode =
+  "unreadable" | "too_large" | "fix_fields" | "not_sent" | "rate_limited" | "post_only";

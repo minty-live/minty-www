@@ -17,6 +17,7 @@
     "type-check": "tsc --noEmit",
     "test:e2e": "playwright test",
     "crawl:check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/crawl-check.mjs",
+    "i18n:import": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-translations.mjs",
     "icons": "node scripts/icons.mjs"
   },
   "dependencies": {

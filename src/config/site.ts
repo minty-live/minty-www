@@ -1,9 +1,6 @@
 export const siteConfig = {
   name: "Daily Minty",
   shortName: "Minty",
-  tagline: "Daily closing, finally calm.",
-  description:
-    "Daily Minty helps small businesses close the day with confidence. Petty cash and payment requests, synced to Xero, in one calm dashboard.",
   // This site's own address: the canonical tag, og:url, robots.txt's sitemap line and every
   // sitemap.xml entry. www, not the apex - dailyminty.com is attached to the same Vercel
   // project as a redirect to www.dailyminty.com, so the apex would make all of the above point
@@ -29,23 +26,11 @@ export const siteConfig = {
   cookieUrl: "/legal/cookies",
   // Where the documents are read from: minty-web's `/api/legal/<kind>/current`. Server only.
   legalSourceUrl: process.env.LEGAL_SOURCE_URL || "https://my.dailyminty.com",
-  // The one reply-time promise the site makes (the contact page and the support cards).
-  replyPromise: "We reply within one business day.",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@dailyminty.com",
   // The social preview card (og:image / twitter:image): a true 1200x630 PNG, the size the card
   // is declared as and the one every platform renders (some refuse webp). Cropped from the hero
   // art (public/landing/hero-cat-laptop-phone.webp) on 2026-10-26; replace the file to change it.
   ogImage: "/og-image.png",
-  keywords: [
-    "daily cash close",
-    "petty cash app",
-    "bill payment app",
-    "Xero integration",
-    "POS reconciliation",
-    "small business accounting",
-    "Minty",
-    "Daily Minty",
-  ],
   // The operator (since 2026-11-09): the footer's copyright, the page metadata (authors, creator,
   // publisher) and the JSON-LD publisher all read it.
   author: { name: "Daily Minty Limited", url: "https://www.dailyminty.com" },

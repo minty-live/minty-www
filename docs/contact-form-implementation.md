@@ -74,15 +74,21 @@ Notable choices:
 - Pinned to `runtime = 'nodejs'`.
 - **One rule set, two users (2026-10-26):** `src/lib/contactRules.ts` holds the fields, the
   required ones (`name`, `email`, `topic`, `message`; `businessName` is optional), the length
-  caps (`message` 5000, `name` 100, ...), the topic list and every message. The form checks them
-  as you type; the route is the gate.
-- **Refusals use the house envelope:** `422 {"error": "<sentence>", "fields": {"<field>":
-"<sentence>"}}`, never `detail`. Every sentence follows Part 11 (what is wrong, then what to
-  do), e.g. "The message is still empty. Tell us how we can help." A topic outside the list is
-  refused too. The other replies are sentences as well: 403/400 "We couldn't read that
-  message...", 413, 429 (with `Retry-After`), 500 "Your message didn't send...".
-- Email is English only (2026-10-01): a non-ASCII address is refused with "Email can only
-  contain English letters, numbers and symbols.". The rules are in `src/lib/email.ts`. The form's
+  caps (`message` 5000, `name` 100, ...) and the topic codes. The form checks them as you
+  type; the route is the gate.
+- **Refusals use the house envelope, with codes (2026-12-07):** `422 {"error": "fix_fields",
+"fields": {"<field>": {"code": "empty" | "tooLong" | ...}}}`, never `detail`. The other
+  replies are codes as well: 403/400 `unreadable`, 413 `too_large`, 429 `rate_limited` with
+  `retryAfter` (seconds) and `Retry-After`, 500 `not_sent`, 405 `post_only`. The API speaks no
+  language: the form turns each code into a sentence in the page's language
+  (`src/content/<lang>/contact.ts`), still following Part 11 (what is wrong, then what to do).
+  Waits use `Intl.PluralRules` ("1 minute" / "2 minutes").
+- **Topics are codes** (`getting-started`, `billing`, `technical`, `xero`, `other`;
+  `TOPIC_CODES` in `contactRules.ts`). The form shows each in the page's language; the e-mail to
+  the team shows the English label, plus a **Language** row with the page's language (`zh-hk`,
+  `en`, or `unknown`). A code outside the list is refused (`badTopic`).
+- Email is English only (2026-10-01): a non-ASCII address is refused (`emailAscii`: "Email can
+  only contain English letters, numbers and symbols." in English). The rules are in `src/lib/email.ts`. The form's
   field uses `useEmailInput` (`src/lib/emailInput.ts`): it is `type="text" inputMode="email"`,
   and it drops non-ASCII once an IME composition ends and shows the same sentence. The
   browser's `type="email"` had let Korean through after the "@".
@@ -104,8 +110,9 @@ Converted to a client component (`'use client'`) with a four-state machine:
 - Submit button disables and reads `Sending…` during flight.
 - Success replaces the form with a confirmation panel and a "Send another message" reset.
 - Errors render in an inline banner above the button; the user's input is preserved.
-- The **Topic** dropdown was populated with five options, defined in the `TOPICS` array at
-  the top of the file. Edit that array to change them.
+- The **Topic** dropdown shows `TOPIC_CODES` (`src/lib/contactRules.ts`) with each language's
+  labels (`contact.form.topics` in `src/content/<lang>/contact.ts`). A new topic is a code there
+  plus a label in every language.
 - **Validation as you type (2026-10-26, the house rule).** The form is `noValidate`: it
   checks `contactRules.ts` itself.
   - A problem you can see while typing (a non-English character) shows at once; one that

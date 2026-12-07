@@ -64,6 +64,8 @@ export type ContactSubmission = {
   businessName?: string;
   topic: string;
   message: string;
+  /** The language of the page the message was sent from (src/i18n/locales.ts), or "unknown". */
+  locale: string;
 };
 
 function escapeHtml(value: string): string {
@@ -80,6 +82,7 @@ function buildHtml(submission: ContactSubmission): string {
     ["Email", submission.email],
     ["Business", submission.businessName || "—"],
     ["Topic", submission.topic],
+    ["Language", submission.locale],
   ];
 
   return `

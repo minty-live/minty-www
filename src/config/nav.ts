@@ -1,13 +1,17 @@
 import { siteConfig } from "./site";
+import type { Dictionary } from "@/content/types";
+
+/** A navbar label: a key of the dictionary's shared.nav (the text is in src/content/<lang>/shared.ts). */
+export type NavLabel = keyof Dictionary["shared"]["nav"];
 
 export interface NavChild {
-  label: string;
+  label: NavLabel;
   href: string;
   enabled: boolean;
 }
 export interface NavLink {
   key: string;
-  label: string;
+  label: NavLabel;
   href: string;
   enabled: boolean;
   variant?: "text" | "primary" | "dark";
@@ -16,23 +20,23 @@ export interface NavLink {
 }
 
 export const navLinks: NavLink[] = [
-  { key: "home", label: "Home", href: "/", variant: "text", enabled: true },
-  { key: "pricing", label: "Pricing", href: "/pricing", variant: "text", enabled: true },
+  { key: "home", label: "home", href: "/", variant: "text", enabled: true },
+  { key: "pricing", label: "pricing", href: "/pricing", variant: "text", enabled: true },
   {
     key: "resources",
-    label: "Resources",
+    label: "resources",
     href: "#",
     variant: "text",
     enabled: true,
     children: [
-      { label: "Learning", href: "/resources/learning", enabled: true },
-      { label: "FAQ", href: "/resources/faq", enabled: true },
-      { label: "Contact", href: "/resources/contact", enabled: true },
+      { label: "learning", href: "/resources/learning", enabled: true },
+      { label: "faq", href: "/resources/faq", enabled: true },
+      { label: "contact", href: "/resources/contact", enabled: true },
     ],
   },
   {
     key: "get-started",
-    label: "Join Waitlist",
+    label: "joinWaitlist",
     href: siteConfig.waitlistUrl,
     variant: "primary",
     external: true,
@@ -40,7 +44,7 @@ export const navLinks: NavLink[] = [
   },
   {
     key: "login",
-    label: "Log In",
+    label: "logIn",
     href: siteConfig.loginUrl,
     variant: "dark",
     external: true,

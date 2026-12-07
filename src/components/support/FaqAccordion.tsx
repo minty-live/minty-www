@@ -4,9 +4,11 @@ import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { highlightXero } from "@/components/ui/XeroText";
 import { ROLES as roles, type FaqItem, type FaqBlock, type PermissionRow } from "@/config/faq";
+import { useDict } from "@/i18n/DictionaryProvider";
 
 function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
   const tablePermissions = permissions;
+  const t = useDict().faq.table;
 
   return (
     <div className="mt-4 overflow-x-auto rounded-xl">
@@ -16,7 +18,7 @@ function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
             {/* The name column carries a warm tint and the role columns a mint one,
                 so the header reads as two blocks rather than one grey bar. */}
             <th className="bg-[#FCEFE6] px-5 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-ink rounded-tl-xl">
-              PERMISSION
+              {t.permission}
             </th>
             {roles.map((role, i) => (
               <th
@@ -57,14 +59,14 @@ function PermissionsTable({ permissions }: { permissions: PermissionRow[] }) {
                   >
                     {perm.roles[role] ? (
                       <span
-                        aria-label="Allowed"
+                        aria-label={t.allowed}
                         className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#D8F3EA] text-[12px] font-bold leading-none text-[#00B49A]"
                       >
                         ✓
                       </span>
                     ) : (
                       <span
-                        aria-label="Not allowed"
+                        aria-label={t.notAllowed}
                         className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#FBE0D2] text-[12px] font-bold leading-none text-[#E8845A]"
                       >
                         ✕
@@ -98,6 +100,7 @@ export default function FaqAccordion({
   defaultOpenId?: string | null;
 }) {
   const [openId, setOpenId] = useState<string | null>(defaultOpenId ?? null);
+  const questionPrefix = useDict().faq.questionPrefix;
 
   // A new target or a new tab re-opens the target, adjusted during render rather than in an
   // effect.
@@ -145,7 +148,9 @@ export default function FaqAccordion({
               <span className="flex-1 text-base font-semibold text-teal-deep leading-[1.4]">
                 {/* highlightXero keeps the spaces around the word; trimming them here once
                     turned "Xero or" into "Xeroor". */}
-                Q. {highlightXero(item.question, "font-bold text-xero")}
+                {/* "Q. " as one text node, as it always was (the same glyph layout). */}
+                {`${questionPrefix} `}
+                {highlightXero(item.question, "font-bold text-xero")}
               </span>
               <span
                 aria-hidden="true"

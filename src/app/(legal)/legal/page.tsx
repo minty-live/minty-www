@@ -5,12 +5,12 @@ import Footer from "@/components/layout/Footer";
 import Container from "@/components/ui/Container";
 import { LEGAL_CENTRE, getPublishedLegalDocuments } from "@/config/legal";
 import { fetchLegalDocument } from "@/lib/legal";
-import { pageMetadata } from "@/lib/metadata";
+import { englishPageMetadata } from "@/lib/metadata";
 
 // Each entry's date is read from its document (src/lib/legal.ts), at most once an hour.
 export const revalidate = 3600;
 
-export const metadata: Metadata = pageMetadata({
+export const metadata: Metadata = englishPageMetadata({
   title: LEGAL_CENTRE.title,
   description: LEGAL_CENTRE.intro,
   path: LEGAL_CENTRE.path,
