@@ -5,10 +5,17 @@
 // Since 2026-12-03 the words are the dictionary's (src/content/<lang>/faq.ts, keyed by id); this
 // file holds what every language shares: the order, the tabs, the layout and the roles table's
 // ticks.
+//
+// ENGLISH is `@minty/shared/faq` since 2026-12-08 (the user): the one FAQ the Minty apps' "Talk to
+// Minty" shows too, all its questions. Change an English answer there, release the package and
+// bump this site's pin. zh-hk still reads its dictionary (its 17 questions as translated) until
+// its words follow the shared FAQ (known-gaps, "zh-hk later"); `en/faq.ts`'s items stay only as
+// the shape zh-hk translates.
 import { siteConfig } from "./site";
 import { fmt } from "@/i18n/format";
 import type { Dictionary } from "@/content/types";
 import type { FaqTextBlock, ListItem } from "@/content/blocks";
+import { FAQ as SHARED_FAQ } from "@minty/shared/faq";
 
 export type { ListItem };
 
@@ -78,8 +85,21 @@ const FAQ_ORDER: { id: FaqId; category: FaqCategory; wide?: boolean }[] = [
   { id: "user-permissions", category: "accountant", wide: true },
 ];
 
-/** The FAQ in one language: FAQ_ORDER plus that language's questions and answers. */
-export function faqItems(t: Dictionary): FaqItem[] {
+/**
+ * The FAQ in one language: English is the shared FAQ; another language is FAQ_ORDER plus its
+ * dictionary's questions and answers. Server only in practice: the page builds the list and hands
+ * it to FaqCategories, since the browser gets only the dictionary's `faq` section.
+ */
+export function faqItems(t: Dictionary, isEnglish: boolean): FaqItem[] {
+  if (isEnglish) {
+    return SHARED_FAQ.map(({ id, category, wide, question, body }) => ({
+      id,
+      category,
+      wide,
+      question,
+      body,
+    }));
+  }
   const vars = { email: siteConfig.contactEmail, replyPromise: t.shared.site.replyPromise };
   const fill = (text: string) => fmt(text, vars);
   const block = (b: FaqTextBlock): FaqBlock => {

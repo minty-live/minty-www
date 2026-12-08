@@ -22,6 +22,8 @@ const notPrefixed = prefixed.length ? `(?!(?:${prefixed.join("|")})(?:/|$))` : "
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // @minty/shared ships .ts source (the FAQ, src/config/faq.ts), so Next compiles it.
+  transpilePackages: ["@minty/shared"],
   // WAITLIST_URL carries no NEXT_PUBLIC_ prefix but is read in client components (navLinks in
   // src/config/nav.ts, landingContent in src/config/landing.ts), so Next only inlines it into
   // the browser bundle because it is listed here. Remove this and every Log In / Join Waitlist

@@ -1,10 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { faqItems } from "../src/config/faq";
-import en from "../src/content/en";
-
-// The FAQ as the English page shows it (src/config/faq.ts with src/content/en).
-const landingFaq = faqItems(en);
-
 // /resources/faq: three tabs, and a deep link `?faqId=` that opens the tab holding that question with
 // the question expanded. The value is the item's id, or (links made before 2026-12-03) the English
 // question, URL-encoded. Nothing on this site builds such a link, but links from outside (mail,
@@ -98,18 +92,29 @@ test("the FAQPage JSON-LD carries every question, the roles table one sentence a
 test("without JavaScript the server's HTML holds an answer from every tab", async ({ request }) => {
   // What a crawler that runs no JavaScript reads. The JSON-LD repeats every answer, so <script>
   // blocks are cut first: the answers must be in the page itself, not only in the structured data.
+  // The answers come from the page's own FAQPage JSON-LD: English is @minty/shared/faq, TypeScript
+  // under node_modules, which Playwright never compiles (so this spec cannot import the FAQ).
   const response = await request.get(PATH);
   expect(response.status()).toBe(200);
-  const html = (await response.text())
+  const raw = await response.text();
+  const ld = [...raw.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => JSON.parse(m[1]))
+    .find((d) => d["@type"] === "FAQPage");
+  const answerOf = (question: string): string =>
+    ld.mainEntity.find((q: { name: string }) => q.name === question).acceptedAnswer.text;
+  const html = raw
     .replace(/<script[\s\S]*?<\/script>/g, "")
     .replace(/&#x27;|&#39;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
-  for (const category of ["beginner", "intermediate", "accountant"] as const) {
-    const item = landingFaq.find((i) => i.category === category && i.body[0]?.type === "p")!;
-    const first = item.body[0] as { text: string };
-    expect(html, `${category}: ${item.id}`).toContain(first.text);
+  // one question from each tab, each answered in a single paragraph
+  for (const question of [
+    "Do I have to close at the same time every day?",
+    INTERMEDIATE_QUESTION,
+    "Does my company's currency have to match Xero's?",
+  ]) {
+    expect(html, question).toContain(answerOf(question));
   }
 });

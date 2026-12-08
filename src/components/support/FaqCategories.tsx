@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { faqItems, type FaqItem } from "@/config/faq";
+import type { FaqItem } from "@/config/faq";
 import { useDict } from "@/i18n/DictionaryProvider";
 import FaqAccordion from "./FaqAccordion";
 import AnimatedContent from "@/animations/landing/heroanim";
@@ -54,13 +54,15 @@ function DeepLink({ onTarget }: { onTarget: (value: string | null) => void }) {
 }
 
 export default function FAQCategories({
+  items,
   englishQuestions,
 }: {
+  /** This language's FAQ, built by the page on the server (src/config/faq.ts). */
+  items: FaqItem[];
   /** id -> the English question: old deep links name it, whatever the page's language. */
   englishQuestions: Record<string, string>;
 }) {
   const t = useDict();
-  const [items] = useState(() => faqItems(t));
   const [activeTab, setActiveTab] = useState<FaqItem["category"]>("beginner");
   const [targetId, setTargetId] = useState<string | null>(null);
 
