@@ -25,9 +25,9 @@
 //
 // Exit code 1 when anything is missing, so CI (.github/workflows/crawl-check.yml) fails.
 
-import { registerHooks } from "node:module";
+import { registerHooks, stripTypeScriptTypes } from "node:module";
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -44,6 +44,15 @@ registerHooks({
         return nextResolve(`${spec}.ts`, context);
       throw error;
     }
+  },
+  // Node strips types only outside node_modules; @minty/shared ships .ts source (the English FAQ,
+  // `@minty/shared/faq`), so its files are stripped here, as Next's transpilePackages does.
+  load(url, context, nextLoad) {
+    if (url.includes("/node_modules/@minty/shared/") && url.endsWith(".ts")) {
+      const source = stripTypeScriptTypes(readFileSync(new URL(url), "utf8"));
+      return { format: "module", source, shortCircuit: true };
+    }
+    return nextLoad(url, context);
   },
 });
 
@@ -96,8 +105,9 @@ function answerPieces(blocks) {
  * row names, so the pieces are not one run of text). Pages not listed are checked for an <h1>
  * and their language signals only.
  */
-function expectedFor(t) {
-  const faq = faqItems(t);
+function expectedFor(t, isEnglish) {
+  // English is @minty/shared/faq, another language its dictionary (src/config/faq.ts)
+  const faq = faqItems(t, isEnglish);
   const { faqSection, xeroGuide } = buildGetStarted(t);
   return {
     "/resources/faq": {
@@ -112,12 +122,15 @@ function expectedFor(t) {
   };
 }
 const EXPECTED = Object.fromEntries(
-  LOCALES.map((l) => [l.segment, expectedFor(dictionaries[l.segment])]),
+  LOCALES.map((l) => [
+    l.segment,
+    expectedFor(dictionaries[l.segment], l.segment === DEFAULT_LOCALE),
+  ]),
 );
 
 // On a page in another language no English answer may be left: three English answers' openings
 // (long enough to be unmistakable) must not be in its HTML.
-const ENGLISH_OPENINGS = faqItems(dictionaries[DEFAULT_LOCALE])
+const ENGLISH_OPENINGS = faqItems(dictionaries[DEFAULT_LOCALE], true)
   .filter((item) => item.body[0]?.type === "p" && item.body[0].text.length > 60)
   .slice(0, 3)
   .map((item) => item.body[0].text.slice(0, 60));
