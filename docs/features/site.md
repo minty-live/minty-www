@@ -194,9 +194,23 @@ on every page would add about 11 kB (gzip).
 
 **Native-speaker review checklist** (a language is `enabled` only when its row is complete).
 
-| Language | Workbook                                                        | Reviewed by native speaker | Cookie consent text (owner)    |
-| -------- | --------------------------------------------------------------- | -------------------------- | ------------------------------ |
-| `zh-hk`  | `Minty_website_Cantonese_product_aware_review.xlsx`, 3 Dec 2026 | yes (owner, 2026-12-07)    | open: see the work order's §12 |
+| Language | Workbook                                                          | Reviewed by native speaker               | Cookie consent text (owner)    |
+| -------- | ----------------------------------------------------------------- | ---------------------------------------- | ------------------------------ |
+| `zh-hk`  | `Minty_website_Cantonese_product_aware_review.xlsx`, 3 Dec 2026   | yes (owner, 2026-12-07)                  | open: see the work order's §12 |
+| `zh-hk`  | `Minty_website_zh-hk_review_round2 (1).xlsx`, 8 Dec 2026, round 2 | yes: 19 rows changed (owner, 2026-12-08) | still open                     |
+
+Round 2 (2026-12-08). The review workbook is generated from the text on the site, so column B is
+what is live. The reviewer wrote the new wording in column D and left column C equal to B, so the
+import used column D (owner). The 19 changes move spoken Cantonese towards written Chinese
+(唔使 → 不用, 點樣 → 怎樣, 對唔上 → 對不上), in HM-011, HM-022, HM-043, HM-044, HM-046, HM-054,
+HM-071, PR-041, PR-042, PR-071, LN-080, LN-082, FQ-011, FQ-108, FQ-110, FQ-111, FQ-118, FQ-119 and
+FQ-400. They were taken as written, at the owner's word, including three that look like slips:
+
+- FQ-400: "遠有問題？", probably for 還有問題？;
+- PR-041: 排程 (scheduling) became 程序 (procedure);
+- PR-042: 名錄 (directory) became 名稱 (names).
+
+The round 1 notes below still apply to every other row.
 
 Notes on `zh-hk`:
 
