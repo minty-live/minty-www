@@ -61,13 +61,13 @@ for (const { path, heading, title } of DOCUMENTS) {
   });
 }
 
-test("the Terms and the Privacy Policy are justified, the Cookie Policy is not (the user, 2026-12-09)", async ({
+test("the Terms, the Privacy Policy and the Cookie Policy are justified (the user, 2026-12-09)", async ({
   page,
 }) => {
   for (const [path, align] of [
     ["/legal/terms", "justify"],
     ["/legal/privacy", "justify"],
-    ["/legal/cookies", "start"],
+    ["/legal/cookies", "justify"],
   ] as const) {
     await page.goto(path);
     const aligns = await page

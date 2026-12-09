@@ -304,7 +304,7 @@ Modelled on xero.com/legal. `/legal` is the hub: a title, one line, and a card p
 Terms are published). A page shows breadcrumbs back to the Legal centre, "Last updated ... · Version
 ...", a contents list of its sections (folded on a phone, a sticky side list from `lg`), the text with an
 anchor on every section (`/legal/terms#7-fees-payment-and-taxes`), "Back to top" and the fingerprint.
-No PDF and no archived versions yet (decided 2026-12-01). The Terms and Conditions and the Privacy Policy are set **justified** (paragraphs and list items; the user, 2026-12-09); the Cookie Policy stays left-aligned (`LegalDocumentPage`'s `JUSTIFIED`). `src/config/legal.ts` is the one list of
+No PDF and no archived versions yet (decided 2026-12-01). Every document - the Terms and Conditions, the Privacy Policy and the Cookie Policy - is set **justified** (paragraphs and list items; the user, 2026-12-09; `LegalDocumentPage`). `src/config/legal.ts` is the one list of
 documents (hub, pages, footer, sitemap); `enabled: false` keeps an unpublished one off the site.
 
 The **text is `@minty/shared/legal`'s** (v0.57, the user 2026-12-09; minty-web's until then): the

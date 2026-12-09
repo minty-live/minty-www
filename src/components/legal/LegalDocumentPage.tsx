@@ -15,12 +15,9 @@ import type { LegalDocument, LegalSection } from "@/lib/legal";
  * them out. The fingerprint at the foot is load-bearing: it is how anyone checks a consent record's
  * `document_hash` against the words without database access. Do not remove it.
  *
- * The Terms and Conditions and the Privacy Policy are set justified, paragraphs and list items alike
- * (the user, 2026-12-09); the other documents stay left-aligned.
+ * Every document is set justified, paragraphs and list items alike (the user, 2026-12-09: the Terms,
+ * the Privacy Policy and the Cookie Policy).
  */
-
-/** The documents whose text is justified (the user, 2026-12-09). */
-const JUSTIFIED = new Set<LegalDocumentEntry["kind"]>(["terms", "privacy"]);
 
 function Contents({ sections, className }: { sections: LegalSection[]; className?: string }) {
   return (
@@ -94,10 +91,8 @@ export default function LegalDocumentPage({
                 Version <strong className="font-semibold">{document.version}</strong>
               </p>
               <article
-                className={`break-words text-[15px] text-ink-soft [&_h1]:mb-5 [&_h1]:text-[1.6rem] [&_h1]:font-bold [&_h1]:leading-tight [&_h1]:text-ink md:[&_h1]:text-[1.9rem] [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:scroll-mt-6 [&_h2]:text-[1.15rem] [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mb-1.5 [&_li]:leading-relaxed [&_p]:mb-3 [&_p]:leading-[1.7] [&_strong]:font-semibold [&_ul]:mb-4 [&_ul]:ml-5 [&_ul]:list-disc ${
-                  JUSTIFIED.has(entry.kind) ? "[&_li]:text-justify [&_p]:text-justify" : ""
-                }`}
-                // minty-web's renderer escapes the source before applying any markup; the only
+                className="break-words text-[15px] text-ink-soft [&_h1]:mb-5 [&_h1]:text-[1.6rem] [&_h1]:font-bold [&_h1]:leading-tight [&_h1]:text-ink md:[&_h1]:text-[1.9rem] [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:scroll-mt-6 [&_h2]:text-[1.15rem] [&_h2]:font-semibold [&_h2]:text-ink [&_li]:mb-1.5 [&_li]:leading-relaxed [&_p]:mb-3 [&_p]:leading-[1.7] [&_strong]:font-semibold [&_ul]:mb-4 [&_ul]:ml-5 [&_ul]:list-disc [&_li]:text-justify [&_p]:text-justify"
+                // @minty/shared/legal's renderer escapes the source before applying any markup; the only
                 // addition is each heading's id (src/lib/legal.ts) - the reason this is safe.
                 dangerouslySetInnerHTML={{ __html: document.html }}
               />
