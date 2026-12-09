@@ -65,7 +65,7 @@ const dictionary: Dictionary = {
       manageCookies: "管理 Cookie",
       close: "關閉",
       dialogText:
-        "選擇本網站可以使用哪些非必要技術。你可以隨時在每頁底部的「管理 Cookie」更改選擇。詳情請參閱我們的 [Cookie 政策]。",
+        "選擇本網站可以使用哪些非必要技術。你可以隨時在 [Cookie 政策] 頁面底部的「管理 Cookie」更改選擇，詳情亦載於該頁。",
       necessary: "Necessary（必要）",
       necessaryBody: "運作本網站並保持安全，例如限制聯絡表格的傳送次數。",
       alwaysOn: "一直開啟",

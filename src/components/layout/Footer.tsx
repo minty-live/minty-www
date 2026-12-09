@@ -11,7 +11,6 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import { useDict } from "@/i18n/DictionaryProvider";
 import { cn } from "@/lib/utils";
 import Container from "@/components/ui/Container";
-import ManageCookiesButton from "@/components/consent/ManageCookiesButton";
 
 function FooterAnchor({
   href,
@@ -165,9 +164,6 @@ export default function Footer() {
           {visibleLinks.map((link) => (
             <FooterMenuItem key={link.key} link={link} />
           ))}
-          <ManageCookiesButton
-            className={cn(baseTextClass, "bg-transparent border-0 cursor-pointer font-sans")}
-          />
         </nav>
       </Container>
     </footer>

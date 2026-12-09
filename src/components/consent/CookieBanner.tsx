@@ -14,7 +14,7 @@ import { useConsent } from "./ConsentProvider";
  *
  * It may cover the footer: the page ends at the footer, with no space added below it (owner,
  * 2026-12-03 - a spacer the banner's height left a white strip under the footer). The banner has
- * its own Manage button, so a covered Manage cookies link costs nothing.
+ * its own Manage button.
  */
 export default function CookieBanner() {
   const { save, openPreferences } = useConsent();
