@@ -90,7 +90,7 @@ test.describe("the test language", () => {
       "href",
       "/test",
     );
-    await expect(page.locator('footer a[href="/legal/terms"]')).toHaveCount(1);
+    await expect(page.locator('footer a[href="/legal/privacy"]')).toHaveCount(1);
     await expect(page.locator('a[href^="/test/legal"]')).toHaveCount(0);
   });
 
@@ -183,8 +183,8 @@ test.describe("Traditional Chinese (zh-hk)", () => {
     await page.goto("/zh-hk/pricing");
     const nav = page.getByRole("navigation").first();
     await expect(nav.locator('a[href="/zh-hk/resources/faq"]').first()).toBeAttached();
-    const terms = page.locator('footer a[href="/legal/terms"]');
-    await expect(terms).toHaveAttribute("hreflang", "en");
+    const privacy = page.locator('footer a[href="/legal/privacy"]');
+    await expect(privacy).toHaveAttribute("hreflang", "en");
     await expect(page.locator('a[href^="/zh-hk/legal"]')).toHaveCount(0);
   });
 

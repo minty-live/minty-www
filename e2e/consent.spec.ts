@@ -94,7 +94,8 @@ test("the guide player and the outcome modal are gated too", async ({ page, cont
   await expect(youtubeFrames(page)).toHaveCount(0);
 });
 
-test("Manage cookies in the footer changes the choice and gives focus back", async ({
+// Manage cookies is at the end of the Cookie Policy page since 2026-12-09, no longer in the footer.
+test("Manage cookies on the Cookie Policy page changes the choice and gives focus back", async ({
   page,
   context,
 }) => {
