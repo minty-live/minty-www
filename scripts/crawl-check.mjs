@@ -59,7 +59,7 @@ registerHooks({
 const load = (file) => import(pathToFileURL(path.join(ROOT, file)).href);
 // Every published language's text (src/content/<segment>), through the same builders the pages
 // use, and the same language list and hreflang the pages are built from.
-const { faqItems } = await load("src/config/faq.ts");
+const { faqItems, faqLanguage } = await load("src/config/faq.ts");
 const { getStartedContent: buildGetStarted } = await load("src/config/get-started.ts");
 const { siteConfig } = await load("src/config/site.ts");
 const { default: sitemap } = await load("src/app/sitemap.ts");
@@ -105,9 +105,9 @@ function answerPieces(blocks) {
  * row names, so the pieces are not one run of text). Pages not listed are checked for an <h1>
  * and their language signals only.
  */
-function expectedFor(t, isEnglish) {
-  // English is @minty/shared/faq, another language its dictionary (src/config/faq.ts)
-  const faq = faqItems(t, isEnglish);
+function expectedFor(t, segment) {
+  // @minty/shared/faq in the page's language (src/config/faq.ts)
+  const faq = faqItems(faqLanguage(segment, segment === DEFAULT_LOCALE));
   const { faqSection, xeroGuide } = buildGetStarted(t);
   return {
     "/resources/faq": {
@@ -122,15 +122,12 @@ function expectedFor(t, isEnglish) {
   };
 }
 const EXPECTED = Object.fromEntries(
-  LOCALES.map((l) => [
-    l.segment,
-    expectedFor(dictionaries[l.segment], l.segment === DEFAULT_LOCALE),
-  ]),
+  LOCALES.map((l) => [l.segment, expectedFor(dictionaries[l.segment], l.segment)]),
 );
 
 // On a page in another language no English answer may be left: three English answers' openings
 // (long enough to be unmistakable) must not be in its HTML.
-const ENGLISH_OPENINGS = faqItems(dictionaries[DEFAULT_LOCALE], true)
+const ENGLISH_OPENINGS = faqItems("en")
   .filter((item) => item.body[0]?.type === "p" && item.body[0].text.length > 60)
   .slice(0, 3)
   .map((item) => item.body[0].text.slice(0, 60));

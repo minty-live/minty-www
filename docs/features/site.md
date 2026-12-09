@@ -29,14 +29,15 @@ inherited the layout's, which told search engines they were copies of the homepa
 
 Interactive parts are client components below the page.
 
-**Where the FAQ lives** (user, 2026-12-08): the ENGLISH questions and answers are
-`@minty/shared/faq` (minty-shared-ts `src/faq/index.ts`), the same list the Minty apps' "Talk to
-Minty" FAQ shows, so the English site and the apps never differ. `faqItems(t, isEnglish)` in
-`src/config/faq.ts` maps it for English; **zh-hk** still reads its dictionary (`src/content/zh-hk`,
-the original 17 questions, before the corrections) until its words follow the shared FAQ ("zh-hk
-later", known gaps). The page builds the list on the server and hands it to `FaqCategories`. To
-change an English answer, change it in the package, release it and bump this site's
-`@minty/shared` pin; app copy rules apply to it (no "daily closing", money as `HKD 1,234.50`).
+**Where the FAQ lives** (user, 2026-12-08; zh-hk 2026-12-09): the questions and answers, in English
+AND Traditional Chinese (Hong Kong), are `@minty/shared/faq` (minty-shared-ts `src/faq/index.ts`
+and `zh-hk.ts`), the same list the Minty apps' "Talk to Minty" FAQ shows, so the site and the apps
+never differ. `faqItems(faqLanguage(segment, isEnglish))` in `src/config/faq.ts` reads the page's
+language; the page builds the list on the server and hands it to `FaqCategories`. The page's own
+words (title, tabs, tab intros, the table's headers) stay in `src/content/<lang>/`. To change a
+question or answer, change it in the package (its test fails if an English question has no
+Chinese), release it and bump this site's `@minty/shared` pin; app copy rules apply (no "daily
+closing" in English, money as `HKD 1,234.50`). A new language needs its FAQ text there first.
 
 **The FAQ deep link** (2026-12-03): `/resources/faq?faqId=<id>` (the item's `id` in
 `@minty/shared/faq`, for example `one-closing-a-day`) opens that question's tab with it expanded.
