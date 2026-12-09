@@ -61,6 +61,22 @@ for (const { path, heading, title } of DOCUMENTS) {
   });
 }
 
+test("the Terms and the Privacy Policy are justified, the Cookie Policy is not (the user, 2026-12-09)", async ({
+  page,
+}) => {
+  for (const [path, align] of [
+    ["/legal/terms", "justify"],
+    ["/legal/privacy", "justify"],
+    ["/legal/cookies", "start"],
+  ] as const) {
+    await page.goto(path);
+    const aligns = await page
+      .locator("article p, article li")
+      .evaluateAll((els) => [...new Set(els.map((el) => getComputedStyle(el).textAlign))]);
+    expect(aligns, path).toEqual([align]);
+  }
+});
+
 test("the contents list links to every section, and a deep link opens at it", async ({ page }) => {
   await page.goto("/legal/terms");
   // Desktop: the contents stand beside the text.
