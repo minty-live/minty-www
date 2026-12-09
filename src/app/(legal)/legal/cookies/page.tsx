@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import LegalDocumentPage from "@/components/legal/LegalDocumentPage";
 import { getLegalDocument } from "@/config/legal";
-import { fetchLegalDocument } from "@/lib/legal";
+import { readLegalDocument } from "@/lib/legal";
 import { englishPageMetadata } from "@/lib/metadata";
 
-// The text is minty-web's, read at build and at most once an hour after (src/lib/legal.ts).
-export const revalidate = 3600;
+// The text is @minty/shared/legal's (src/lib/legal.ts): it changes only with a release of the package.
 
 const entry = getLegalDocument("cookies");
 
@@ -15,6 +14,6 @@ export const metadata: Metadata = englishPageMetadata({
   path: entry.path,
 });
 
-export default async function CookiesPage() {
-  return <LegalDocumentPage entry={entry} document={await fetchLegalDocument(entry.kind)} />;
+export default function CookiesPage() {
+  return <LegalDocumentPage entry={entry} document={readLegalDocument(entry.kind)} />;
 }

@@ -2,9 +2,8 @@ import { test, expect } from "@playwright/test";
 
 // The Legal centre (2026-12-01, modelled on xero.com/legal): /legal lists the documents, and each
 // document has its own page with breadcrumbs, a contents list and an anchor on every section.
-// Their text is read from minty-web (src/lib/legal.ts), so the words and fingerprint are the ones
-// a consent record is checked against. Run with LEGAL_SOURCE_URL pointing at a minty-web that
-// serves the 28 Nov 2026 versions (a local `npm run dev` there, or production).
+// Their text is @minty/shared/legal's (src/lib/legal.ts), so the words and fingerprint are the
+// ones a consent record is checked against. The pinned package holds the 28 Nov 2026 versions.
 
 const DOCUMENTS = [
   { path: "/legal/terms", heading: "MINTY | TERMS AND CONDITIONS", title: "Terms and Conditions" },

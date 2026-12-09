@@ -15,17 +15,15 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_WAITLIST_FORM_URL ||
     "https://forms.clickup.com/9008167462/f/8ceveh6-19038/4A7KI514BG030HAP22",
   // The Terms and Conditions, Privacy Policy and Cookie Policy are this site's pages (2026-12-01),
-  // open to anyone. Their TEXT stays the hub's (minty-web owns the documents, their versions and
+  // open to anyone. Their TEXT is @minty/shared/legal's (v0.57; the documents, their versions and
   // fingerprints, which sign-up and the acceptance panel record against): these pages read it
-  // from `legalSourceUrl` (src/lib/legal.ts), so there is one copy. They sit in the Legal centre
+  // from the package (src/lib/legal.ts), so there is one copy. They sit in the Legal centre
   // (/legal, src/config/legal.ts) and nowhere else: no redirects from /terms, /privacy, /cookies
   // (the user, 2026-12-01). my.dailyminty.com and the old live sign-in page link here directly.
   legalUrl: "/legal",
   termsUrl: "/legal/terms",
   privacyUrl: "/legal/privacy",
   cookieUrl: "/legal/cookies",
-  // Where the documents are read from: minty-web's `/api/legal/<kind>/current`. Server only.
-  legalSourceUrl: process.env.LEGAL_SOURCE_URL || "https://my.dailyminty.com",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@dailyminty.com",
   // The social preview card (og:image / twitter:image): a true 1200x630 PNG, the size the card
   // is declared as and the one every platform renders (some refuse webp). Cropped from the hero

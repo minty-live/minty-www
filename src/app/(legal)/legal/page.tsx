@@ -4,11 +4,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/ui/Container";
 import { LEGAL_CENTRE, getPublishedLegalDocuments } from "@/config/legal";
-import { fetchLegalDocument } from "@/lib/legal";
+import { readLegalDocument } from "@/lib/legal";
 import { englishPageMetadata } from "@/lib/metadata";
-
-// Each entry's date is read from its document (src/lib/legal.ts), at most once an hour.
-export const revalidate = 3600;
 
 export const metadata: Metadata = englishPageMetadata({
   title: LEGAL_CENTRE.title,
@@ -20,9 +17,10 @@ export const metadata: Metadata = englishPageMetadata({
  * The Legal centre (2026-12-01, modelled on xero.com/legal): a title, one line, and every
  * published document with its one-sentence description, its date and a link.
  */
-export default async function LegalCentrePage() {
+export default function LegalCentrePage() {
   const entries = getPublishedLegalDocuments();
-  const documents = await Promise.all(entries.map((e) => fetchLegalDocument(e.kind)));
+  // Each entry's date is read from its document (src/lib/legal.ts).
+  const documents = entries.map((e) => readLegalDocument(e.kind));
 
   return (
     <>
