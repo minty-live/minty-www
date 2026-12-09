@@ -2,6 +2,7 @@ import Link from "@/i18n/LocaleLink";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Container from "@/components/ui/Container";
+import ManageCookiesButton from "@/components/consent/ManageCookiesButton";
 import { LEGAL_CENTRE, type LegalDocumentEntry } from "@/config/legal";
 import type { LegalDocument, LegalSection } from "@/lib/legal";
 
@@ -96,6 +97,15 @@ export default function LegalDocumentPage({
                 // addition is each heading's id (src/lib/legal.ts) - the reason this is safe.
                 dangerouslySetInnerHTML={{ __html: document.html }}
               />
+              {/* The way back to the cookie choice (owner, 2026-12-09, on legal advice): here at the
+                  end of the Cookie Policy, no longer in every page's footer. Enough under Hong Kong
+                  law with YouTube the only optional technology; serving the EU would need it on
+                  every page again. */}
+              {entry.kind === "cookies" && (
+                <div className="mt-10">
+                  <ManageCookiesButton className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-white px-[18px] py-[10px] font-sans text-sm font-semibold text-ink transition-all duration-150 hover:-translate-y-px hover:border-ink-soft" />
+                </div>
+              )}
               <p className="mt-10">
                 <a
                   href="#top"

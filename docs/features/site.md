@@ -285,16 +285,16 @@ redesign); the crawler check reads text whatever its visibility.
 
 All in `src/config/site.ts`:
 
-| What                                                  | Where it goes                                                           |
-| ----------------------------------------------------- | ----------------------------------------------------------------------- |
-| Join Waitlist (every primary CTA)                     | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
-| Log In (navbar, phone menu, learning hero)            | `WAITLIST_URL` - **held on the old app address until November** (below) |
-| Legal, Terms, Privacy, Cookies (footer, contact form) | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below)     |
-| Contact                                               | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
+| What                                                   | Where it goes                                                           |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Join Waitlist (every primary CTA)                      | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
+| Log In (navbar, phone menu, learning hero)             | `WAITLIST_URL` - **held on the old app address until November** (below) |
+| Legal, Privacy (footer); privacy policy (contact form) | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below)     |
+| Contact                                                | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
 
 The operator is **Daily Minty Limited** (`siteConfig.author`, since 2026-12-01; it was "Olive & Vine
 HK"): the footer's copyright, the page metadata (`authors`, `creator`, `publisher`) and the JSON-LD
-publisher all read it. `e2e/metadata.spec.ts` holds it, with the footer's four legal links.
+publisher all read it. `e2e/metadata.spec.ts` holds it, with the footer's legal links.
 
 ### The Legal centre (2026-12-01)
 
@@ -316,9 +316,16 @@ version is a package release, and reaches this site when its `@minty/shared` pin
 
 The documents live only at `/legal/*`: `/terms`, `/privacy` and `/cookies` are 404, with **no
 redirects** (the user, 2026-12-01). my.dailyminty.com and the old live sign-in page link to
-`/legal/*` directly. The footer links Legal, Terms, Privacy and Cookies. Tests:
+`/legal/*` directly.
+
+**The footer links Legal and Privacy only** (owner, 2026-12-09, on legal advice). "Privacy" stays
+on its own: California's CalOPPA wants a homepage link containing the word "privacy" once the site
+collects personal data from California residents (the US is planned), and Korea expects the
+privacy policy to be easy to find. Terms and Cookies are reached through Legal (`enabled: false`
+in `src/config/footer.ts`). Tests:
 `e2e/legal.spec.ts` (the hub, each page, the old addresses 404, the contents and deep links on
-desktop and a phone) and `e2e/metadata.spec.ts` (the footer's four links).
+desktop and a phone) and `e2e/metadata.spec.ts` (the footer's two legal links, and no Terms,
+Cookies or Manage cookies there).
 
 ### Cookies and consent (owner, 2026-12-02)
 
@@ -340,9 +347,15 @@ The site puts the Cookie Policy into practice, starting here before the apps.
   - Its buttons, Accept all, Reject optional and Manage, carry equal weight.
   - It spans the bottom of the screen on a phone and is a corner card from `md`.
   - It may cover the footer: the page ends at the footer, with nothing added below it (owner,
-    2026-12-03). The banner's own Manage button stands in for a covered Manage cookies link.
-- **Manage cookies** (`CookiePreferencesDialog.tsx`) opens from the banner and from the footer's
-  "Manage cookies" button on every page.
+    2026-12-03). The banner has its own Manage button.
+- **Manage cookies** (`CookiePreferencesDialog.tsx`) opens from the banner and from the **Manage
+  cookies** button at the end of the Cookie Policy page (`/legal/cookies`). Until 2026-12-09 that
+  button was in every page's footer. It moved on legal advice: Hong Kong has no cookie-specific
+  rule, YouTube is the only optional technology, and the Cookie Policy is reachable from Legal on
+  every page. **Serving EU visitors would need it on every page again.** The dialog's own sentence
+  says where it is. Its zh-hk wording is the owner's (2026-12-09): 你可以隨時透過網站底部「法律文件」
+  下的「Cookie 政策」頁面末尾的「管理 Cookie」更改你的選擇 - with "Cookie 政策" kept as the link.
+  The next review workbook must carry it, or the import puts the old sentence back.
   - It is an in-page modal: Escape closes it, Tab stays inside, and focus returns to whatever
     opened it.
 - **YouTube is gated** (§6). While Marketing is off, nothing from YouTube loads. The landing demo
@@ -415,7 +428,7 @@ format, and refuses `$`/`HK$`.
 - `assets`: every image is served.
 - `learning`: the guide curriculum.
 - `consent`: the banner, Reject/Accept, the YouTube gate on all three players, Manage cookies
-  from the footer (focus back on Escape), the policy-version re-ask, and the fit at 360.
+  from the Cookie Policy page (focus back on Escape), the policy-version re-ask, and the fit at 360.
   `e2e/consent-cookie.ts` seeds a choice for specs that need YouTube allowed (`learning`).
 - `locale`: the `/en` redirects (308) and no loop; the 404s; that `/legal`, the sitemap, robots,
   the API and `public/` answer as before; the test language's pages, links and switcher (desktop

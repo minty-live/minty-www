@@ -85,14 +85,18 @@ test("names Daily Minty Limited as the operator and links every legal document",
   await page.goto("/");
   const footer = page.locator("footer");
   await expect(footer).toContainText(`© ${new Date().getFullYear()} Daily Minty Limited`);
+  // The footer's legal links are Legal and Privacy only (owner, 2026-12-09, on legal advice:
+  // CalOPPA wants a homepage link with the word "privacy"); Terms and Cookies are under Legal.
   for (const [name, href] of [
     ["Legal", siteConfig.legalUrl],
-    ["Terms", siteConfig.termsUrl],
     ["Privacy", siteConfig.privacyUrl],
-    ["Cookies", siteConfig.cookieUrl],
   ]) {
     await expect(footer.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
   }
+  for (const name of ["Terms", "Cookies"]) {
+    await expect(footer.getByRole("link", { name, exact: true })).toHaveCount(0);
+  }
+  await expect(footer.getByRole("button", { name: "Manage cookies" })).toHaveCount(0);
   // The Legal centre's pages since 2026-12-01 (their text is read from minty-web).
   expect([
     siteConfig.legalUrl,

@@ -63,7 +63,7 @@ const shared = {
     manageCookies: "Manage cookies",
     close: "Close",
     dialogText:
-      "Choose which optional technologies this site may use. You can change this at any time from Manage cookies at the foot of every page. Details are in our [Cookie Policy].",
+      "Choose which optional technologies this site may use. You can change this at any time with Manage cookies at the end of our [Cookie Policy], where the details are too.",
     necessary: "Necessary",
     necessaryBody:
       "Run the site and keep it secure, such as limiting how often the contact form can be sent.",

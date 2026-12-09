@@ -23,6 +23,9 @@ export interface FooterLink {
   children?: FooterChildLink[];
 }
 
+// The legal links are Legal and Privacy only (owner, 2026-12-09, on legal advice): "Privacy" stays
+// on its own because California (CalOPPA) wants a homepage link with the word "privacy", and
+// Korea expects the privacy policy to be easy to find. Terms and Cookies are reached through Legal.
 export const footerLinks: FooterLink[] = [
   {
     key: "legal",
@@ -38,7 +41,7 @@ export const footerLinks: FooterLink[] = [
     englishOnly: true,
     href: siteConfig.termsUrl,
     style: "text",
-    enabled: true,
+    enabled: false,
   },
   {
     key: "privacy",
@@ -54,7 +57,7 @@ export const footerLinks: FooterLink[] = [
     englishOnly: true,
     href: siteConfig.cookieUrl,
     style: "text",
-    enabled: true,
+    enabled: false,
   },
   {
     key: "contact",
