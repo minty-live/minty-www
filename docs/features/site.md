@@ -353,7 +353,9 @@ The site puts the Cookie Policy into practice, starting here before the apps.
   button was in every page's footer. It moved on legal advice: Hong Kong has no cookie-specific
   rule, YouTube is the only optional technology, and the Cookie Policy is reachable from Legal on
   every page. **Serving EU visitors would need it on every page again.** The dialog's own sentence
-  says where it is; its zh-hk wording is a draft awaiting review (it is cookie consent text).
+  says where it is. Its zh-hk wording is the owner's (2026-12-09): 你可以隨時透過網站底部「法律文件」
+  下的「Cookie 政策」頁面末尾的「管理 Cookie」更改你的選擇 - with "Cookie 政策" kept as the link.
+  The next review workbook must carry it, or the import puts the old sentence back.
   - It is an in-page modal: Escape closes it, Tab stays inside, and focus returns to whatever
     opened it.
 - **YouTube is gated** (§6). While Marketing is off, nothing from YouTube loads. The landing demo
