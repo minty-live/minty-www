@@ -113,7 +113,7 @@ test("without JavaScript the server's HTML holds an answer from every tab", asyn
   for (const question of [
     "Do I have to close at the same time every day?",
     INTERMEDIATE_QUESTION,
-    "Does my company's currency have to match Xero's?",
+    "Does my entity's currency have to match Xero's?",
   ]) {
     expect(html, question).toContain(answerOf(question));
   }
