@@ -10,7 +10,7 @@ const learning = {
     title: "Get started using",
     description:
       "Support guides and tutorials for first-time users — everything you need to be up and running today.",
-    primaryBtn: "Try Minty for free",
+    primaryBtn: "Sign up",
     secondaryBtn: "Log In",
     mascotAlt: "Minty Mascot",
   },

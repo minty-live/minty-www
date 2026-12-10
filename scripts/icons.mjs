@@ -15,6 +15,7 @@ const NAMES = [
   "close",
   "credit_card",
   "eco",
+  "globe",
   "help",
   "mail",
   "menu",

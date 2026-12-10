@@ -35,7 +35,7 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
             <p className="text-[15px] md:text-[19px] max-w-[460px] md:max-w-none md:whitespace-nowrap mx-auto md:mx-0 text-ink-soft mb-6 md:mb-8">
               {hero.lede}
             </p>
-            {/* Generous bottom margin: the waitlist CTA's pulsing ring expands ~18px
+            {/* Generous bottom margin: the Get started CTA's pulsing ring expands ~18px
               past the button edge, so a tighter gap lets it wash over this line. */}
             <div className="flex gap-2 md:gap-3.5 items-center justify-center md:justify-start flex-wrap mb-6 md:mb-9">
               <Button
@@ -50,29 +50,23 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
                 {hero.secondaryCta.label} <Icon name="arrow_forward" />
               </Button>
             </div>
-            <span className="flex items-center gap-2 text-[13px] text-ink-muted flex-wrap">
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-teal text-white shrink-0">
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+            {/* Two ticks under the buttons (owner, 2026-12-10): the free trial, and Xero. */}
+            <span className="flex items-center justify-center md:justify-start gap-x-5 gap-y-2 text-[13px] text-ink-muted flex-wrap">
+              <span className="inline-flex items-center gap-2">
+                <Tick />
+                {hero.trial}
               </span>
-              {typeof hero.trustText == "object" ? (
-                <>
-                  {hero.trustText.before}
-                  <span className="text-xero font-bold -ml-1">{hero.trustText.highlighted}</span>
-                </>
-              ) : (
-                hero.trustText
-              )}
+              <span className="inline-flex items-center gap-2">
+                <Tick />
+                {typeof hero.trustText == "object" ? (
+                  <>
+                    {hero.trustText.before}
+                    <span className="text-xero font-bold -ml-1">{hero.trustText.highlighted}</span>
+                  </>
+                ) : (
+                  hero.trustText
+                )}
+              </span>
             </span>
           </div>
           {/* min-w-0 keeps the 1920px-wide art from forcing the fr track wider
@@ -91,5 +85,26 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
         </Container>
       </section>
     </AnimatedContent>
+  );
+}
+
+/** The small teal tick before each line under the hero's buttons. */
+function Tick() {
+  return (
+    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-teal text-white shrink-0">
+      <svg
+        width="10"
+        height="10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </span>
   );
 }

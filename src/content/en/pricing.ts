@@ -16,11 +16,8 @@ const pricing = {
   },
   grid: {
     label: "Subscription Types",
-    free: "Free",
-    // Screen readers only: "Usually HKD 280/mo, now Free".
-    usually: "Usually ",
-    now: ", now ",
-    joinWaitlist: "Join Waitlist",
+    // The cards' button: to the app's sign-up page.
+    tryFree: "Try it for free",
     // {price} is that plan's monthly price.
     trial: "Free trial for the first {days} days, then {price}/mo.",
     single: {

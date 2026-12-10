@@ -33,8 +33,7 @@ function buildPlans(t: Dictionary) {
       title: PLANS.pettyCash.name,
       description: g.pettyCash.description,
       illustrationSrc: "/pricing/sub-petty-cash.webp",
-      crossedText: perMonth(PLANS.pettyCash.monthly, suffix),
-      currentPrice: g.free,
+      price: perMonth(PLANS.pettyCash.monthly, suffix),
       subText: g.single.subText,
       trialText: trial(PLANS.pettyCash.monthly),
       featuresHeading: g.single.featuresHeading,
@@ -47,8 +46,7 @@ function buildPlans(t: Dictionary) {
       title: PLANS.paymentRequest.name,
       description: g.paymentRequest.description,
       illustrationSrc: "/pricing/sub-bill-payment.webp",
-      crossedText: perMonth(PLANS.paymentRequest.monthly, suffix),
-      currentPrice: g.free,
+      price: perMonth(PLANS.paymentRequest.monthly, suffix),
       subText: g.single.subText,
       trialText: trial(PLANS.paymentRequest.monthly),
       featuresHeading: g.single.featuresHeading,
@@ -61,8 +59,7 @@ function buildPlans(t: Dictionary) {
       title: PLANS.superMinty.name,
       description: fmt(g.superMinty.description, vars),
       illustrationSrc: "/pricing/sub-super-minty.webp",
-      crossedText: perMonth(PLANS.superMinty.monthly, suffix),
-      currentPrice: g.free,
+      price: perMonth(PLANS.superMinty.monthly, suffix),
       subText: fmt(g.superMinty.subText, vars),
       trialText: trial(PLANS.superMinty.monthly),
       featuresHeading: g.superMinty.featuresHeading,
@@ -110,7 +107,7 @@ export default function PricingGrid() {
 
             return (
               // Highlighting a card is visual only. A pointer selects it with a click, the keyboard
-              // with focus (tabbing to its Join Waitlist link): the card is not a control itself,
+              // with focus (tabbing to its Sign up link): the card is not a control itself,
               // because it holds one.
               <div
                 key={plan.id}
@@ -150,19 +147,14 @@ export default function PricingGrid() {
                   </div>
 
                   <p
-                    className={`text-xs leading-relaxed mb-8 min-h-[39px] ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-600"}`}
+                    className={`text-xs leading-relaxed mb-8 min-h-[39px] ${isSuperMintyGreen ? "text-ink-deep" : "text-gray-600"}`}
                   >
                     {plan.description}
                   </p>
 
+                  {/* The price itself (owner, 2026-12-10, for the launch): until then it was shown
+                      struck through beside "Free". The free trial is the line below. */}
                   <div className="flex items-center gap-3 mb-1.5">
-                    <span
-                      className={`font-bold text-2xl relative ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-500"}`}
-                    >
-                      <span className="sr-only">{g.usually}</span>
-                      {plan.crossedText}
-                      <span className="absolute left-0 top-1/2 w-full h-[2.5px] bg-[#FF5E5E] -translate-y-1/2 rounded-sm" />
-                    </span>
                     <span
                       className={
                         isSuperMintyGreen
@@ -170,13 +162,12 @@ export default function PricingGrid() {
                           : "text-teal-deep font-extrabold text-3xl"
                       }
                     >
-                      <span className="sr-only">{g.now}</span>
-                      {plan.currentPrice}
+                      {plan.price}
                     </span>
                   </div>
 
                   <p
-                    className={`text-xs leading-[1.6] whitespace-pre-line mb-3 min-h-[38px] ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-600"}`}
+                    className={`text-xs leading-[1.6] whitespace-pre-line mb-3 min-h-[38px] ${isSuperMintyGreen ? "text-ink-deep" : "text-gray-600"}`}
                   >
                     {plan.subText}
                   </p>
@@ -188,11 +179,11 @@ export default function PricingGrid() {
                   </p>
 
                   <Button
-                    href={siteConfig.waitlistUrl}
+                    href={siteConfig.signupUrl}
                     external
                     className={`w-full py-3 font-semibold text-sm mb-8 ${isSelected ? "bg-ink-deep text-white hover:bg-[#1A4B5D]" : "bg-[#ECF2F5] text-ink-deep hover:bg-[#E1EAEB]"}`}
                   >
-                    {g.joinWaitlist}
+                    {g.tryFree}
                   </Button>
 
                   <div

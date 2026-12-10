@@ -94,23 +94,32 @@ test.describe("the test language", () => {
     await expect(page.locator('a[href^="/test/legal"]')).toHaveCount(0);
   });
 
-  test("the switcher goes to the same page in the other language", async ({ page }) => {
+  // The navbar's switcher (2026-12-10): a globe and the current language's short name, before
+  // the buttons; its list opens on hover or focus and names every language in itself.
+  test("the navbar switcher opens a list that goes to the same page", async ({ page }) => {
     await page.goto("/resources/faq");
-    const toTest = page
-      .getByRole("group", { name: "Language" })
-      .getByRole("link", { name: "Test" });
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    const button = nav.getByRole("button", { name: "Language: English" });
+    await expect(button).toContainText("EN");
+    await button.hover();
+    const toTest = nav.getByRole("group", { name: "Language" }).getByRole("link", { name: "Test" });
+    await expect(toTest).toBeVisible();
     await expect(toTest).toHaveAttribute("href", "/test/resources/faq");
     await expect(toTest).toHaveAttribute("hreflang", "en-x-test");
+    // The current language is in the list too, as text, not a link.
+    await expect(nav.locator('[aria-current="true"]', { hasText: "English" })).toHaveCount(1);
 
     await toTest.click();
     await expect(page).toHaveURL(/\/test\/resources\/faq$/);
-    const toEnglish = page
-      .getByRole("group", { name: "Language" })
-      .getByRole("link", { name: "English" });
-    await expect(toEnglish).toHaveAttribute("href", "/resources/faq");
+    await expect(nav.getByRole("button", { name: "Language: Test" })).toContainText("TEST");
+    await expect(nav.locator('a[hreflang="en"]', { hasText: "English" })).toHaveAttribute(
+      "href",
+      "/resources/faq",
+    );
   });
 
-  test("the switcher is in the phone menu too", async ({ page }) => {
+  // Not in the footer (owner, 2026-12-10): the navbar and the phone menu carry it.
+  test("the switcher is at the phone menu's foot, not in the footer", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/pricing");
     await page.getByRole("button", { name: "Open menu" }).click();
@@ -118,6 +127,7 @@ test.describe("the test language", () => {
       "href",
       "/test/pricing",
     );
+    await expect(page.locator("footer").getByRole("link", { name: "Test" })).toHaveCount(0);
   });
 
   test("the Legal centre has no switcher", async ({ page }) => {
@@ -190,14 +200,21 @@ test.describe("Traditional Chinese (zh-hk)", () => {
 
   test("the switcher goes between English and Chinese on the same page", async ({ page }) => {
     await page.goto("/resources/faq");
-    const toChinese = page
-      .getByRole("group", { name: "Language" })
-      .getByRole("link", { name: "繁體中文（香港）" });
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    await nav.getByRole("button", { name: "Language: English" }).hover();
+    const toChinese = nav.getByRole("link", { name: "繁體中文" });
     await expect(toChinese).toHaveAttribute("href", "/zh-hk/resources/faq");
     await expect(toChinese).toHaveAttribute("hreflang", "zh-HK");
     await toChinese.click();
     await expect(page).toHaveURL(/\/zh-hk\/resources\/faq$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-HK");
+    // On the Chinese page the button says 繁中.
+    await expect(
+      page
+        .getByRole("navigation")
+        .first()
+        .getByRole("button", { name: /繁體中文/ }),
+    ).toContainText("繁中");
   });
 
   test("an FAQ deep link by English question opens it on the Chinese page", async ({ page }) => {

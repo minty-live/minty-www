@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { navLinks, type NavLink } from "@/config/nav";
 import { cn } from "@/lib/utils";
 import Container from "@/components/ui/Container";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Icon from "@/components/ui/Icon";
 import { siteConfig } from "@/config/site";
 import { stripLocale } from "@/i18n/locales";
@@ -125,10 +125,19 @@ export default function Navbar() {
             );
 
             if (link.external) {
-              return (
+              const anchor = (
                 <a key={link.key} href={link.href} className={className} rel="noopener noreferrer">
                   {t[link.label]}
                 </a>
+              );
+              // The language choice sits just before the buttons, set apart from the menu.
+              return link.key === "get-started" ? (
+                <Fragment key={link.key}>
+                  <LanguageSwitcher variant="menu" className="ml-3 mr-1" />
+                  {anchor}
+                </Fragment>
+              ) : (
+                anchor
               );
             }
 
@@ -143,7 +152,6 @@ export default function Navbar() {
               </Link>
             );
           })}
-          <LanguageSwitcher className="contents" linkClassName={navLinkClass("text")} />
         </div>
       </Container>
 
@@ -209,20 +217,14 @@ export default function Navbar() {
               );
             })}
 
-          <LanguageSwitcher
-            className="flex flex-col gap-3"
-            linkClassName="block px-4 py-3 rounded-xl font-semibold text-ink hover:bg-ink/5 transition-colors"
-            onNavigate={() => setIsOpen(false)}
-          />
-
           <div className="flex flex-col gap-3 mt-4">
             <a
-              href={siteConfig.waitlistUrl}
+              href={siteConfig.signupUrl}
               rel="noopener noreferrer"
               onClick={() => setIsOpen(false)}
               className="bg-cta text-white px-6 py-3 rounded-xl font-semibold text-center hover:bg-cta-hover active:bg-cta-pressed transition-colors no-underline"
             >
-              {t.joinWaitlist}
+              {t.signUp}
             </a>
             {/* An external address (the Minty app), so a plain <a>, not next/link. */}
             <a
@@ -234,6 +236,13 @@ export default function Navbar() {
               {t.logIn}
             </a>
           </div>
+
+          {/* The language choice at the menu's foot. */}
+          <LanguageSwitcher
+            variant="list"
+            className="border-t border-ink/8 pt-2 px-2"
+            onNavigate={() => setIsOpen(false)}
+          />
         </div>
       )}
     </nav>

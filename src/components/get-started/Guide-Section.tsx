@@ -65,7 +65,9 @@ export default function GuidesSection() {
 
               <div className="min-w-0">
                 {modules.map((group, index) => (
-                  <div key={group.code}>
+                  // The gap above each module after the first sits on this wrapper: inside it
+                  // every <section> is a first child, so `first:pt-0` there zeroed them all.
+                  <div key={group.code} className={index > 0 ? "pt-6 md:pt-8" : undefined}>
                     <Module
                       group={group}
                       number={index + 1}
@@ -121,7 +123,7 @@ function Module({
   onToggle: (code: string | null) => void;
 }) {
   return (
-    <section id={group.slug} className="scroll-mt-24 pt-10 first:pt-0 md:pt-14 md:first:pt-0">
+    <section id={group.slug} className="scroll-mt-24">
       <p className="mb-1 text-[12px] font-bold uppercase tracking-[0.12em] text-ink-muted">
         Module {number}
       </p>

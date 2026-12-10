@@ -3,6 +3,7 @@
 // Because GS-xx-yy sorts lexicographically into curriculum order, "rendered order == sorted
 // order" is a one-line assertion - which is what stops the list drifting out of order again.
 import type { Dictionary } from "@/content/types";
+import { siteConfig } from "./site";
 
 export interface GuideItem {
   code: string;
@@ -60,7 +61,7 @@ export function parseGuideCode(code: string): { module: number; step: number } {
 // There is no GS-06 in the owner's list. Because module numbers are positional, the gap
 // is invisible to visitors and a future GS-06 renumbers everything for free.
 interface GuideData {
-  hero: { primaryBtnHref: string; mascotSrc: string };
+  hero: { mascotSrc: string };
   groups: {
     code: string;
     slug: string;
@@ -81,7 +82,6 @@ interface GuideData {
 
 const GUIDE_DATA: GuideData = {
   hero: {
-    primaryBtnHref: "/pricing",
     mascotSrc: "/guides/minty-mascot-glasses.webp",
   },
   groups: [
@@ -265,7 +265,8 @@ export function getStartedContent(t: Dictionary) {
       title: l.hero.title,
       description: l.hero.description,
       primaryBtn: l.hero.primaryBtn,
-      primaryBtnHref: GUIDE_DATA.hero.primaryBtnHref,
+      // The app's sign-up page (owner, 2026-12-10); it went to /pricing.
+      primaryBtnHref: siteConfig.signupUrl,
       secondaryBtn: l.hero.secondaryBtn,
       mascotSrc: GUIDE_DATA.hero.mascotSrc,
       mascotAlt: l.hero.mascotAlt,

@@ -1,6 +1,8 @@
 import { siteConfig } from "./site";
 import type { IconName } from "@/components/ui/Icon";
 import type { Dictionary } from "@/content/types";
+import { TRIAL_DAYS } from "./pricing";
+import { fmt } from "@/i18n/format";
 
 /**
  * The landing page: images, links, icons and colours here; the words from the page's dictionary
@@ -14,14 +16,15 @@ export function landingContent(t: Dictionary) {
       titleAccent: "",
       lede: home.hero.lede,
       primaryCta: {
-        label: t.shared.nav.joinWaitlist,
-        href: siteConfig.waitlistUrl,
+        label: home.hero.getStarted,
+        href: siteConfig.signupUrl,
         external: true,
       },
       secondaryCta: {
         label: home.hero.seeHow,
         href: "#solution",
       },
+      trial: fmt(home.hero.trial, { days: TRIAL_DAYS }),
       trustText: { before: home.hero.trustBefore, highlighted: "Xero" },
       imageAlt: home.hero.imageAlt,
       image: "/landing/hero-cat-laptop-phone.webp",
@@ -102,8 +105,9 @@ export function landingContent(t: Dictionary) {
     },
     keepMeUpdated: {
       eyebrow: home.keepMeUpdated.eyebrow,
-      title: home.keepMeUpdated.title,
+      title: fmt(home.keepMeUpdated.title, { days: TRIAL_DAYS }),
       buttonText: home.keepMeUpdated.button,
+      buttonHref: siteConfig.signupUrl,
       backgroundImage: "/landing/sky.webp",
       mascotImage: "/landing/super.webp",
       mascotAlt: home.keepMeUpdated.mascotAlt,

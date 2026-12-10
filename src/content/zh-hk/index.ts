@@ -33,7 +33,7 @@ const dictionary: Dictionary = {
       learning: "使用指南",
       faq: "常見問題",
       contact: "聯絡我們",
-      joinWaitlist: "加入等候名單",
+      signUp: "註冊",
       logIn: "登入",
       primaryLabel: "主要導覽",
       homeLabel: "Daily Minty 主頁",
@@ -100,7 +100,9 @@ const dictionary: Dictionary = {
     hero: {
       lede: "收據有紀錄，每筆數更易追查。",
       seeHow: "了解 Minty怎樣運作",
-      trustBefore: "直接同步至",
+      getStarted: "立即開始",
+      trial: "{days} 日免費試用",
+      trustBefore: "同步至",
       imageAlt: "Daily Minty 主視覺圖：一隻貓與手提電腦和手機",
     },
     how: {
@@ -166,9 +168,9 @@ const dictionary: Dictionary = {
       frameTitle: "Minty 示範",
     },
     keepMeUpdated: {
-      eyebrow: "想了解更多？",
-      title: "有新消息就通知我",
-      button: "加入等候名單",
+      eyebrow: "準備好開始了嗎？",
+      title: "{days} 日免費試用",
+      button: "立即開始",
       mascotAlt: "披着紅色披風的 Minty 超級英雄吉祥物",
     },
   },
@@ -185,10 +187,7 @@ const dictionary: Dictionary = {
     },
     grid: {
       label: "訂閱類型",
-      free: "免費",
-      usually: "原價 ",
-      now: "，現在 ",
-      joinWaitlist: "加入等候名單",
+      tryFree: "免費試用",
       trial: "首 {days} 日免費試用，其後每月 {price}。",
       single: {
         subText: "每間店舖按月收費，單項功能獨立訂閱。",
@@ -236,7 +235,7 @@ const dictionary: Dictionary = {
     hero: {
       title: "開始使用",
       description: "第一次用 Minty？跟住教學逐步設定，輕鬆上手。",
-      primaryBtn: "免費試用 Minty",
+      primaryBtn: "註冊",
       secondaryBtn: "登入",
       mascotAlt: "Minty 吉祥物",
     },

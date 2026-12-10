@@ -33,7 +33,7 @@ type ButtonProps = LinkButtonProps | NativeButtonProps;
 const variantStyles: Record<ButtonVariant, string> = {
   // The Primary CTA: Minty Action, its hover and pressed tones (Part 13; tokens in globals.css).
   primary: "bg-cta text-white hover:bg-cta-hover active:bg-cta-pressed",
-  // The same CTA with the "alive" pulse, for the one Join Waitlist a section leads with.
+  // The same CTA with the "alive" pulse, for the one Sign up a section leads with.
   waitlist:
     "btn-alive bg-cta text-white shadow-[0_10px_28px_rgba(60,188,195,0.38)] hover:bg-cta-hover active:bg-cta-pressed",
   "pill-dark": "bg-ink text-white hover:bg-[#1a3e4d] hover:-translate-y-px",

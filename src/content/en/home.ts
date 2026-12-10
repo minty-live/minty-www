@@ -9,8 +9,12 @@ const home = {
   hero: {
     lede: "No more lost receipts, no more missing numbers.",
     seeHow: "See how it works",
-    // "Sync directly with" + the Xero name, which stays in English.
-    trustBefore: "Sync directly with",
+    // The big button: to the app's sign-up page.
+    getStarted: "Get started",
+    // The ticked line under the buttons: the free trial ({days}, src/config/pricing.ts), then
+    // "Syncs with" + the Xero name, which stays in English.
+    trial: "{days}-day free trial",
+    trustBefore: "Syncs with",
     imageAlt: "Daily Minty hero image showing a cat with a laptop and phone",
   },
   how: {
@@ -85,9 +89,10 @@ const home = {
     frameTitle: "Minty Demo",
   },
   keepMeUpdated: {
-    eyebrow: "Interested?",
-    title: "Keep me updated",
-    button: "Join the Waitlist",
+    // {days} is the free trial (src/config/pricing.ts).
+    eyebrow: "Ready to start?",
+    title: "{days}-day free trial",
+    button: "Get started",
     mascotAlt: "Minty mascot superhero with red cape",
   },
 };

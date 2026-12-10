@@ -107,10 +107,23 @@ The two cannot drift. Moving between a marketing page and a legal page reloads t
 **Links.** Every internal link is `@/i18n/LocaleLink`, which applies `localizedHref`. ESLint
 refuses `next/link` anywhere else (`eslint.config.mjs`). No component writes a `/${lang}/...`
 address. `localizedHref` leaves alone: external addresses, `#` and `mailto:`, the Legal centre,
-and English. Log In and Join Waitlist are external and never localized.
+and English. Log In and Sign up are external (the Minty app) and never localized.
 
-**The switcher** (`components/layout/LanguageSwitcher.tsx`, navbar and phone menu) is plain
-`<a hreflang>` links to the same page in each other language, in that language's own name.
+**The switcher** (`components/layout/LanguageSwitcher.tsx`; redesigned 2026-12-10, owner).
+Hong Kong visitors move between English and Chinese, so it stays in the header, as a secondary
+control:
+
+- **navbar (from md):** just before the Sign up / Log In buttons, set apart from the menu,
+  smaller and greyer than it. It shows the current language's short name (`EN`, `繁中`;
+  `short` in the language list) and no globe (owner, 2026-12-10). The list opens on hover and on
+  keyboard focus, like Resources.
+- **phone menu:** at its foot, below the buttons, with a globe (the row has no `EN` to say what
+  it is).
+- **not in the footer** (owner, 2026-12-10): the navbar and the phone menu are enough.
+
+Every language is named in itself (English, 繁體中文 - `name` in the list), so someone on a page
+they cannot read still finds their own. The current one is bold text, not a link. The others are
+plain `<a hreflang>` links to the same page, always in the HTML, so crawlers follow them.
 It is hidden while only one language is enabled, and always on the Legal centre.
 
 **The test-only language.** `ENABLE_TEST_LOCALE=1` adds `test` (`/test/...`,
@@ -285,12 +298,12 @@ redesign); the crawler check reads text whatever its visibility.
 
 All in `src/config/site.ts`:
 
-| What                                                   | Where it goes                                                           |
-| ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| Join Waitlist (every primary CTA)                      | the ClickUp form, `NEXT_PUBLIC_WAITLIST_FORM_URL`                       |
-| Log In (navbar, phone menu, learning hero)             | `WAITLIST_URL` - **held on the old app address until November** (below) |
-| Legal, Privacy (footer); privacy policy (contact form) | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below)     |
-| Contact                                                | `mailto:hello@dailyminty.com`, WhatsApp, the contact page               |
+| What                                                                             | Where it goes                                                       |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Sign up (navbar, home, pricing cards, learning hero), Try for free (home banner) | `<HUB_URL>/signup` - `https://my.dailyminty.com/signup`             |
+| Log In (navbar, phone menu, learning hero)                                       | `<HUB_URL>/login` - `https://my.dailyminty.com/login`               |
+| Legal, Privacy (footer); privacy policy (contact form)                           | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below) |
+| Contact                                                                          | `mailto:hello@dailyminty.com`, WhatsApp, the contact page           |
 
 The operator is **Daily Minty Limited** (`siteConfig.author`, since 2026-12-01; it was "Olive & Vine
 HK"): the footer's copyright, the page metadata (`authors`, `creator`, `publisher`) and the JSON-LD
@@ -370,15 +383,39 @@ The site puts the Cookie Policy into practice, starting here before the apps.
 - **A new optional technology** (analytics, a tag) must load only when its category is on
   (`useConsent()`), and the dialog's wording must change with it.
 
-### Held until November (owner, 2026-10-26)
+### Ready for the launch (owner, 2026-12-10)
 
-Log In keeps pointing at `https://www.minty.oliveandvinehk.com/`, and the CTAs stay "Join
-Waitlist", until the full November launch. At the cutover (`minty-infra/CUTOVER.md` §7, step 4):
+Prepared on `development` before the launch; production follows with the next merge to `main`.
+Until then (held since 2026-10-26) Log In went to the beta app at `www.minty.oliveandvinehk.com`
+and every sign-up button said "Join Waitlist" and opened a ClickUp form.
 
-- point Log In at `https://my.dailyminty.com/login`;
-- rename `WAITLIST_URL` (which is the Log In address, despite its name) to `HUB_URL` in
-  `site.ts`, `next.config.ts`'s `env` and `.env.example`;
-- set it in Vercel's production env.
+- **Log In** goes to `https://my.dailyminty.com/login`.
+- Every sign-up button goes to `https://my.dailyminty.com/signup`, worded by place:
+  - **Sign up**: the navbar and the learning hero's first button;
+  - **Get started**: the home hero's big button (close to "Get started with Minty", its wording
+    until July), and the home page's bottom banner. Under the hero's buttons, two ticks:
+    "{days}-day free trial" and "Syncs with Xero" (it said "Sync directly with Xero");
+  - **Try it for free**: the three pricing cards (they said "Try for free" until mid-July).
+- **The address is one setting.** `HUB_URL`, default `https://my.dailyminty.com`, set in
+  `site.ts`, `next.config.ts`'s `env` and `.env.example`. It replaced `WAITLIST_URL`, so an old
+  value left on Vercel cannot point Log In at the beta app. Delete `WAITLIST_URL` and
+  `NEXT_PUBLIC_WAITLIST_FORM_URL` from Vercel; nothing reads them now.
+- **The pricing cards** show the price itself (HKD 280/mo, HKD 400/mo). Until now it was struck
+  through beside "Free". The free-trial line under it is unchanged.
+- **The selected Super Minty card**: its two small lines are full dark ink, not 80% (4.1:1, under
+  AA for small text, now 6.2:1). The teal fill stays (owner, 2026-10-26).
+- **The home banner** reads "Ready to start? / {days}-day free trial" (the pricing page's own
+  "{days}-day free trial") with a Get started button. It said "Interested? / Keep me updated
+  / Join the Waitlist" since it was added on 2026-07-29.
+- **zh-hk wording is a draft awaiting review:**
+  - 註冊 (Sign up);
+  - 立即開始 (Get started, the hero and the banner);
+  - 免費試用 (Try it for free);
+  - {days} 日免費試用 / 同步至 Xero (the hero's two ticks);
+  - 準備好開始了嗎？ / {days} 日免費試用 (the banner);
+  - 繁體中文 / 繁中 (the language's name).
+
+  The next review workbook must carry them, or the import stops on the changed English.
 
 ## Pricing and money
 
