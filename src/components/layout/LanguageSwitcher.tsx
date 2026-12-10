@@ -14,7 +14,8 @@ import { useDict } from "@/i18n/DictionaryProvider";
  * Nothing is remembered: a page's language is its URL's. Shown only when more than one language
  * is enabled, and never on the English-only Legal centre.
  *
- * - `menu` (the navbar, from md): a globe, the current language's short name (EN, 繁中) and a
+ * - `menu` (the navbar, from md): the current language's short name (EN, 繁中; no globe, owner
+ *   2026-12-10) and a
  *   list that opens on hover and on keyboard focus (focus-within), like Resources. A secondary
  *   control: smaller and greyer than the menu, set apart before the buttons.
  * - `list` (the phone menu's foot, the footer): a globe and every language in a row, the current
@@ -83,7 +84,6 @@ export default function LanguageSwitcher({
         aria-label={`${label}: ${current.name}`}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-[13px] font-medium text-ink-muted hover:bg-ink/6 hover:text-ink transition-colors"
       >
-        <Icon name="globe" width={18} height={18} aria-hidden="true" />
         <span lang={current.lang}>{current.short}</span>
         <span
           aria-hidden="true"

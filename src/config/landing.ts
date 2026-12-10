@@ -16,7 +16,7 @@ export function landingContent(t: Dictionary) {
       titleAccent: "",
       lede: home.hero.lede,
       primaryCta: {
-        label: t.shared.nav.signUp,
+        label: home.hero.getStarted,
         href: siteConfig.signupUrl,
         external: true,
       },

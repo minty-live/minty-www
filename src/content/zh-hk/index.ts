@@ -100,6 +100,7 @@ const dictionary: Dictionary = {
     hero: {
       lede: "收據有紀錄，每筆數更易追查。",
       seeHow: "了解 Minty怎樣運作",
+      getStarted: "立即開始",
       trustBefore: "直接同步至",
       imageAlt: "Daily Minty 主視覺圖：一隻貓與手提電腦和手機",
     },
@@ -167,7 +168,7 @@ const dictionary: Dictionary = {
     },
     keepMeUpdated: {
       eyebrow: "準備好開始了嗎？",
-      title: "首 {days} 日免費",
+      title: "{days} 日免費試用",
       button: "免費試用",
       mascotAlt: "披着紅色披風的 Minty 超級英雄吉祥物",
     },
@@ -185,7 +186,7 @@ const dictionary: Dictionary = {
     },
     grid: {
       label: "訂閱類型",
-      signUp: "註冊",
+      tryFree: "免費試用",
       trial: "首 {days} 日免費試用，其後每月 {price}。",
       single: {
         subText: "每間店舖按月收費，單項功能獨立訂閱。",

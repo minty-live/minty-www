@@ -147,7 +147,7 @@ export default function PricingGrid() {
                   </div>
 
                   <p
-                    className={`text-xs leading-relaxed mb-8 min-h-[39px] ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-600"}`}
+                    className={`text-xs leading-relaxed mb-8 min-h-[39px] ${isSuperMintyGreen ? "text-ink-deep" : "text-gray-600"}`}
                   >
                     {plan.description}
                   </p>
@@ -167,7 +167,7 @@ export default function PricingGrid() {
                   </div>
 
                   <p
-                    className={`text-xs leading-[1.6] whitespace-pre-line mb-3 min-h-[38px] ${isSuperMintyGreen ? "text-ink-deep/80" : "text-gray-600"}`}
+                    className={`text-xs leading-[1.6] whitespace-pre-line mb-3 min-h-[38px] ${isSuperMintyGreen ? "text-ink-deep" : "text-gray-600"}`}
                   >
                     {plan.subText}
                   </p>
@@ -183,7 +183,7 @@ export default function PricingGrid() {
                     external
                     className={`w-full py-3 font-semibold text-sm mb-8 ${isSelected ? "bg-ink-deep text-white hover:bg-[#1A4B5D]" : "bg-[#ECF2F5] text-ink-deep hover:bg-[#E1EAEB]"}`}
                   >
-                    {g.signUp}
+                    {g.tryFree}
                   </Button>
 
                   <div

@@ -16,7 +16,8 @@ const pricing = {
   },
   grid: {
     label: "Subscription Types",
-    signUp: "Sign up",
+    // The cards' button: to the app's sign-up page.
+    tryFree: "Try it for free",
     // {price} is that plan's monthly price.
     trial: "Free trial for the first {days} days, then {price}/mo.",
     single: {
