@@ -67,7 +67,7 @@ export default function GuidesSection() {
                 {modules.map((group, index) => (
                   // The gap above each module after the first sits on this wrapper: inside it
                   // every <section> is a first child, so `first:pt-0` there zeroed them all.
-                  <div key={group.code} className={index > 0 ? "pt-10 md:pt-14" : undefined}>
+                  <div key={group.code} className={index > 0 ? "pt-6 md:pt-8" : undefined}>
                     <Module
                       group={group}
                       number={index + 1}
