@@ -11,7 +11,6 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import { useDict } from "@/i18n/DictionaryProvider";
 import { cn } from "@/lib/utils";
 import Container from "@/components/ui/Container";
-import LanguageSwitcher from "./LanguageSwitcher";
 
 function FooterAnchor({
   href,
@@ -165,8 +164,6 @@ export default function Footer() {
           {visibleLinks.map((link) => (
             <FooterMenuItem key={link.key} link={link} />
           ))}
-          {/* The language choice once more at the foot of the page (hidden on the Legal centre). */}
-          <LanguageSwitcher variant="list" className="md:ml-2" />
         </nav>
       </Container>
     </footer>

@@ -18,7 +18,7 @@ import { useDict } from "@/i18n/DictionaryProvider";
  *   2026-12-10) and a
  *   list that opens on hover and on keyboard focus (focus-within), like Resources. A secondary
  *   control: smaller and greyer than the menu, set apart before the buttons.
- * - `list` (the phone menu's foot, the footer): a globe and every language in a row, the current
+ * - `list` (the phone menu's foot): a globe and every language in a row, the current
  *   one in bold and not a link.
  */
 export default function LanguageSwitcher({

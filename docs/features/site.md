@@ -119,7 +119,7 @@ control:
   keyboard focus, like Resources.
 - **phone menu:** at its foot, below the buttons, with a globe (the row has no `EN` to say what
   it is).
-- **footer:** once more, at the end of the links.
+- **not in the footer** (owner, 2026-12-10): the navbar and the phone menu are enough.
 
 Every language is named in itself (English, 繁體中文 - `name` in the list), so someone on a page
 they cannot read still finds their own. The current one is bold text, not a link. The others are

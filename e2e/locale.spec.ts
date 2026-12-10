@@ -118,7 +118,8 @@ test.describe("the test language", () => {
     );
   });
 
-  test("the switcher is at the phone menu's foot and in the footer", async ({ page }) => {
+  // Not in the footer (owner, 2026-12-10): the navbar and the phone menu carry it.
+  test("the switcher is at the phone menu's foot, not in the footer", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("/pricing");
     await page.getByRole("button", { name: "Open menu" }).click();
@@ -126,10 +127,7 @@ test.describe("the test language", () => {
       "href",
       "/test/pricing",
     );
-    await expect(page.locator("footer").getByRole("link", { name: "Test" })).toHaveAttribute(
-      "href",
-      "/test/pricing",
-    );
+    await expect(page.locator("footer").getByRole("link", { name: "Test" })).toHaveCount(0);
   });
 
   test("the Legal centre has no switcher", async ({ page }) => {
