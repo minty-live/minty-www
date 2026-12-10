@@ -18,8 +18,10 @@ export interface Locale {
   lang: string;
   /** Open Graph's form: `zh_HK`. */
   ogLocale: string;
-  /** The language's name in itself, for the switcher: `繁體中文`. */
+  /** The language's name in itself, for the switcher's list: `繁體中文`. */
   name: string;
+  /** Its short name in itself, on the switcher's button: `繁中`. */
+  short: string;
   /** Built, linked and in the sitemap only when true. */
   enabled: boolean;
 }
@@ -45,13 +47,30 @@ const TEST_LOCALE: Locale = {
   lang: "en-x-test",
   ogLocale: "en_US",
   name: "Test",
+  short: "TEST",
   enabled: false,
 };
 
 const locales: Locale[] = [
-  { segment: DEFAULT_LOCALE, lang: "en", ogLocale: "en_US", name: "English", enabled: true },
+  {
+    segment: DEFAULT_LOCALE,
+    lang: "en",
+    ogLocale: "en_US",
+    name: "English",
+    short: "EN",
+    enabled: true,
+  },
   // Hong Kong, Traditional Chinese (src/content/zh-hk, from the translation workbook).
-  { segment: "zh-hk", lang: "zh-HK", ogLocale: "zh_HK", name: "繁體中文（香港）", enabled: true },
+  // Named 繁體中文 in the switcher (owner, 2026-12-10; the draft's 繁體中文（香港） asked the
+  // reviewer which to use, and no reviewer chose).
+  {
+    segment: "zh-hk",
+    lang: "zh-HK",
+    ogLocale: "zh_HK",
+    name: "繁體中文",
+    short: "繁中",
+    enabled: true,
+  },
 ];
 
 export function testLocaleOn(): boolean {

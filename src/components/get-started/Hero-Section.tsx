@@ -62,6 +62,7 @@ export default function HeroSection() {
                     <Button
                       className="bg-white text-ink-deep hover:bg-white/90 px-6 py-3 text-sm shadow-xs"
                       href={hero.primaryBtnHref}
+                      external
                     >
                       {hero.primaryBtn}
                     </Button>

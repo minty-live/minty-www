@@ -1,6 +1,8 @@
 import { siteConfig } from "./site";
 import type { IconName } from "@/components/ui/Icon";
 import type { Dictionary } from "@/content/types";
+import { TRIAL_DAYS } from "./pricing";
+import { fmt } from "@/i18n/format";
 
 /**
  * The landing page: images, links, icons and colours here; the words from the page's dictionary
@@ -14,8 +16,8 @@ export function landingContent(t: Dictionary) {
       titleAccent: "",
       lede: home.hero.lede,
       primaryCta: {
-        label: t.shared.nav.joinWaitlist,
-        href: siteConfig.waitlistUrl,
+        label: t.shared.nav.signUp,
+        href: siteConfig.signupUrl,
         external: true,
       },
       secondaryCta: {
@@ -102,8 +104,9 @@ export function landingContent(t: Dictionary) {
     },
     keepMeUpdated: {
       eyebrow: home.keepMeUpdated.eyebrow,
-      title: home.keepMeUpdated.title,
+      title: fmt(home.keepMeUpdated.title, { days: TRIAL_DAYS }),
       buttonText: home.keepMeUpdated.button,
+      buttonHref: siteConfig.signupUrl,
       backgroundImage: "/landing/sky.webp",
       mascotImage: "/landing/super.webp",
       mascotAlt: home.keepMeUpdated.mascotAlt,

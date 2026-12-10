@@ -28,7 +28,7 @@ const shared = {
     learning: "Learning",
     faq: "FAQ",
     contact: "Contact",
-    joinWaitlist: "Join Waitlist",
+    signUp: "Sign up",
     logIn: "Log In",
     primaryLabel: "Primary",
     homeLabel: "Daily Minty home",

@@ -24,12 +24,13 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // @minty/shared ships .ts source (the FAQ, src/config/faq.ts), so Next compiles it.
   transpilePackages: ["@minty/shared"],
-  // WAITLIST_URL carries no NEXT_PUBLIC_ prefix but is read in client components (navLinks in
-  // src/config/nav.ts, landingContent in src/config/landing.ts), so Next only inlines it into
-  // the browser bundle because it is listed here. Remove this and every Log In / Join Waitlist
-  // href silently falls back to the default in src/config/site.ts.
+  // HUB_URL (the Minty app, my.dailyminty.com) carries no NEXT_PUBLIC_ prefix but is read in
+  // client components (navLinks, landingContent, the pricing cards), so Next only inlines it into
+  // the browser bundle because it is listed here. Remove this and every Log In / Sign up href
+  // silently falls back to the default in src/config/site.ts. (It replaced WAITLIST_URL,
+  // 2026-12-10, so an old value left on Vercel cannot point Log In at the beta app.)
   env: {
-    WAITLIST_URL: process.env.WAITLIST_URL,
+    HUB_URL: process.env.HUB_URL,
   },
   images: { formats: ["image/avif", "image/webp"] },
   compress: true,

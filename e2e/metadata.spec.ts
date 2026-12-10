@@ -116,9 +116,16 @@ test("names Daily Minty Limited as the operator and links every legal document",
     name: "Daily Minty Limited",
   });
 
-  // Only the Log In address (a domain, held until the cutover) may still say oliveandvinehk.
+  // Nothing names the old operator, and since 2026-12-10 no link goes to the beta app
+  // (www.minty.oliveandvinehk.com) or the ClickUp waitlist form.
   const text = await page.locator("body").innerText();
   expect(text).not.toMatch(/Olive|K11/i);
+  const hrefs = await page
+    .locator("a[href]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+  expect(hrefs.filter((h) => /oliveandvinehk|clickup/i.test(h ?? ""))).toEqual([]);
+  expect(hrefs).toContain("https://my.dailyminty.com/login");
+  expect(hrefs).toContain("https://my.dailyminty.com/signup");
 });
 
 // Light only (owner, 2026-12-04): the apps follow a dark device from launch, the marketing site

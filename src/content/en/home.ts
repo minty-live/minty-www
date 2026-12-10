@@ -85,9 +85,10 @@ const home = {
     frameTitle: "Minty Demo",
   },
   keepMeUpdated: {
-    eyebrow: "Interested?",
-    title: "Keep me updated",
-    button: "Join the Waitlist",
+    // {days} is the free trial (src/config/pricing.ts).
+    eyebrow: "Ready to start?",
+    title: "Your first {days} days are free",
+    button: "Try for free",
     mascotAlt: "Minty mascot superhero with red cape",
   },
 };

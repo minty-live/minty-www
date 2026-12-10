@@ -7,13 +7,14 @@ export const siteConfig = {
   // at a redirect. Read server-side only (components/layout/RootDocument.tsx, robots.ts, sitemap.ts), so it needs no
   // NEXT_PUBLIC_ prefix.
   url: process.env.WWW_URL || "https://www.dailyminty.com",
-  // Read in client components, so next.config.ts's `env` inlines it - without that entry an
-  // unprefixed variable compiles to nothing in the browser bundle and every Log In button
-  // silently falls back to the default below.
-  loginUrl: process.env.WAITLIST_URL || "https://www.minty.oliveandvinehk.com/",
-  waitlistUrl:
-    process.env.NEXT_PUBLIC_WAITLIST_FORM_URL ||
-    "https://forms.clickup.com/9008167462/f/8ceveh6-19038/4A7KI514BG030HAP22",
+  // The Minty app (the hub, minty-web): Log In goes to its sign-in page, every Sign up and Try
+  // for free to its sign-up page (owner, 2026-12-10, prepared on development for the launch).
+  // Until then Log In went to the beta app at www.minty.oliveandvinehk.com (read from
+  // WAITLIST_URL) and the sign-up buttons said Join Waitlist and opened a ClickUp form; both are
+  // gone. HUB_URL is read in client components, so next.config.ts's `env` inlines it - without
+  // that entry an unprefixed variable compiles to nothing in the browser bundle.
+  loginUrl: `${process.env.HUB_URL || "https://my.dailyminty.com"}/login`,
+  signupUrl: `${process.env.HUB_URL || "https://my.dailyminty.com"}/signup`,
   // The Terms and Conditions, Privacy Policy and Cookie Policy are this site's pages (2026-12-01),
   // open to anyone. Their TEXT is @minty/shared/legal's (v0.57; the documents, their versions and
   // fingerprints, which sign-up and the acceptance panel record against): these pages read it

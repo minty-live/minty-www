@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import type { LandingContent } from "@/config/landing";
-import { siteConfig } from "@/config/site";
 import FadeContent from "@/animations/landing/fadeanim";
 
 export default function KeepMeUpdatedSection({
@@ -30,7 +29,7 @@ export default function KeepMeUpdatedSection({
             </h2>
 
             <a
-              href={siteConfig.waitlistUrl}
+              href={keepMeUpdated.buttonHref}
               target="_blank"
               rel="noopener noreferrer"
               className="group mt-9 inline-flex max-w-full items-center gap-3 rounded-xl bg-cta px-6 py-4 text-lg font-semibold tracking-[-0.01em] text-white shadow-[0_12px_28px_rgba(60,188,195,0.42)] transition-colors hover:bg-cta-hover active:bg-cta-pressed sm:gap-3.5 sm:px-9 sm:text-xl"

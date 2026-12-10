@@ -36,8 +36,8 @@ export const navLinks: NavLink[] = [
   },
   {
     key: "get-started",
-    label: "joinWaitlist",
-    href: siteConfig.waitlistUrl,
+    label: "signUp",
+    href: siteConfig.signupUrl,
     variant: "primary",
     external: true,
     enabled: true,

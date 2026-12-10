@@ -35,7 +35,7 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
             <p className="text-[15px] md:text-[19px] max-w-[460px] md:max-w-none md:whitespace-nowrap mx-auto md:mx-0 text-ink-soft mb-6 md:mb-8">
               {hero.lede}
             </p>
-            {/* Generous bottom margin: the waitlist CTA's pulsing ring expands ~18px
+            {/* Generous bottom margin: the Sign up CTA's pulsing ring expands ~18px
               past the button edge, so a tighter gap lets it wash over this line. */}
             <div className="flex gap-2 md:gap-3.5 items-center justify-center md:justify-start flex-wrap mb-6 md:mb-9">
               <Button

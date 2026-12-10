@@ -92,10 +92,8 @@ consent — `docs/contact-form-implementation.md` has the setup and the open ite
 All variables are listed in `.env.example`; the defaults are in `src/config/site.ts`.
 
 - `WWW_URL` - this site's canonical address (server-side only).
-- `WAITLIST_URL` - despite its name, the **Log In** address, inlined into the browser bundle
-  through `next.config.ts`'s `env`. It still points at the old app address on purpose: Log
-  In moves to `https://my.dailyminty.com/login` with the November launch, not before
-  (`docs/features/site.md`).
-- `NEXT_PUBLIC_WAITLIST_FORM_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` - the Join Waitlist form and
-  the contact address.
+- `HUB_URL` - the Minty app (default `https://my.dailyminty.com`): Log In goes to `/login`,
+  every Sign up and Try for free to `/signup`. Inlined into the browser bundle through
+  `next.config.ts`'s `env` (`docs/features/site.md`, "Ready for the launch").
+- `NEXT_PUBLIC_CONTACT_EMAIL` - the contact address.
 - `MS_*`, `CONTACT_MAILBOX` - server-only, required for the contact form to send.
