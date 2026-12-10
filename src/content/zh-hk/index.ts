@@ -101,8 +101,8 @@ const dictionary: Dictionary = {
       lede: "收據有紀錄，每筆數更易追查。",
       seeHow: "了解 Minty怎樣運作",
       getStarted: "立即開始",
-      getStartedNote: "免費試用",
-      trustBefore: "直接同步至",
+      trial: "{days} 日免費試用",
+      trustBefore: "同步至",
       imageAlt: "Daily Minty 主視覺圖：一隻貓與手提電腦和手機",
     },
     how: {

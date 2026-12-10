@@ -36,57 +36,37 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
               {hero.lede}
             </p>
             {/* Generous bottom margin: the Get started CTA's pulsing ring expands ~18px
-              past the button edge, so a tighter gap lets it wash over this line. The line under
-              the button stays in the flow, so it can never cover the other button when the row
-              wraps (the Chinese buttons are wider). From md, "See how it works" carries an
-              invisible line of the same height, so on one row the two buttons stay centred. */}
+              past the button edge, so a tighter gap lets it wash over this line. */}
             <div className="flex gap-2 md:gap-3.5 items-center justify-center md:justify-start flex-wrap mb-6 md:mb-9">
-              <div className="flex flex-col items-center">
-                <Button
-                  href={hero.primaryCta.href}
-                  external={hero.primaryCta.external}
-                  variant="waitlist"
-                  size="xl"
-                >
-                  {hero.primaryCta.label}
-                </Button>
-                {/* Clear of the pulsing ring (~18px). */}
-                <span className="mt-5 text-[13px] font-semibold text-ink-muted">
-                  {hero.primaryCta.note}
-                </span>
-              </div>
-              <div className="flex flex-col items-center">
-                <Button href={hero.secondaryCta.href} variant="text" size="lg">
-                  {hero.secondaryCta.label} <Icon name="arrow_forward" />
-                </Button>
-                <span aria-hidden="true" className="invisible hidden md:block mt-5 text-[13px]">
-                  &nbsp;
-                </span>
-              </div>
+              <Button
+                href={hero.primaryCta.href}
+                external={hero.primaryCta.external}
+                variant="waitlist"
+                size="xl"
+              >
+                {hero.primaryCta.label}
+              </Button>
+              <Button href={hero.secondaryCta.href} variant="text" size="lg">
+                {hero.secondaryCta.label} <Icon name="arrow_forward" />
+              </Button>
             </div>
-            <span className="flex items-center gap-2 text-[13px] text-ink-muted flex-wrap">
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-teal text-white shrink-0">
-                <svg
-                  width="10"
-                  height="10"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+            {/* Two ticks under the buttons (owner, 2026-12-10): the free trial, and Xero. */}
+            <span className="flex items-center justify-center md:justify-start gap-x-5 gap-y-2 text-[13px] text-ink-muted flex-wrap">
+              <span className="inline-flex items-center gap-2">
+                <Tick />
+                {hero.trial}
               </span>
-              {typeof hero.trustText == "object" ? (
-                <>
-                  {hero.trustText.before}
-                  <span className="text-xero font-bold -ml-1">{hero.trustText.highlighted}</span>
-                </>
-              ) : (
-                hero.trustText
-              )}
+              <span className="inline-flex items-center gap-2">
+                <Tick />
+                {typeof hero.trustText == "object" ? (
+                  <>
+                    {hero.trustText.before}
+                    <span className="text-xero font-bold -ml-1">{hero.trustText.highlighted}</span>
+                  </>
+                ) : (
+                  hero.trustText
+                )}
+              </span>
             </span>
           </div>
           {/* min-w-0 keeps the 1920px-wide art from forcing the fr track wider
@@ -105,5 +85,26 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
         </Container>
       </section>
     </AnimatedContent>
+  );
+}
+
+/** The small teal tick before each line under the hero's buttons. */
+function Tick() {
+  return (
+    <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-teal text-white shrink-0">
+      <svg
+        width="10"
+        height="10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <polyline points="20 6 9 17 4 12" />
+      </svg>
+    </span>
   );
 }

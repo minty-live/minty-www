@@ -11,10 +11,10 @@ const home = {
     seeHow: "See how it works",
     // The big button: to the app's sign-up page.
     getStarted: "Get started",
-    // The small line under it.
-    getStartedNote: "Try it for free",
-    // "Sync directly with" + the Xero name, which stays in English.
-    trustBefore: "Sync directly with",
+    // The ticked line under the buttons: the free trial ({days}, src/config/pricing.ts), then
+    // "Syncs with" + the Xero name, which stays in English.
+    trial: "{days}-day free trial",
+    trustBefore: "Syncs with",
     imageAlt: "Daily Minty hero image showing a cat with a laptop and phone",
   },
   how: {

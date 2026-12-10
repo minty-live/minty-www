@@ -17,7 +17,6 @@ export function landingContent(t: Dictionary) {
       lede: home.hero.lede,
       primaryCta: {
         label: home.hero.getStarted,
-        note: home.hero.getStartedNote,
         href: siteConfig.signupUrl,
         external: true,
       },
@@ -25,6 +24,7 @@ export function landingContent(t: Dictionary) {
         label: home.hero.seeHow,
         href: "#solution",
       },
+      trial: fmt(home.hero.trial, { days: TRIAL_DAYS }),
       trustText: { before: home.hero.trustBefore, highlighted: "Xero" },
       imageAlt: home.hero.imageAlt,
       image: "/landing/hero-cat-laptop-phone.webp",

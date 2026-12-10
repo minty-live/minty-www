@@ -393,7 +393,8 @@ and every sign-up button said "Join Waitlist" and opened a ClickUp form.
 - Every sign-up button goes to `https://my.dailyminty.com/signup`, worded by place:
   - **Sign up**: the navbar and the learning hero's first button;
   - **Get started**: the home hero's big button (close to "Get started with Minty", its wording
-    until July), with a small "Try it for free" line under it, and the home page's bottom banner;
+    until July), and the home page's bottom banner. Under the hero's buttons, two ticks:
+    "{days}-day free trial" and "Syncs with Xero" (it said "Sync directly with Xero");
   - **Try it for free**: the three pricing cards (they said "Try for free" until mid-July).
 - **The address is one setting.** `HUB_URL`, default `https://my.dailyminty.com`, set in
   `site.ts`, `next.config.ts`'s `env` and `.env.example`. It replaced `WAITLIST_URL`, so an old
@@ -410,6 +411,7 @@ and every sign-up button said "Join Waitlist" and opened a ClickUp form.
   - 註冊 (Sign up);
   - 立即開始 (Get started, the hero and the banner);
   - 免費試用 (Try it for free);
+  - {days} 日免費試用 / 同步至 Xero (the hero's two ticks);
   - 準備好開始了嗎？ / {days} 日免費試用 (the banner);
   - 繁體中文 / 繁中 (the language's name).
 
