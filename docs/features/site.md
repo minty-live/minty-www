@@ -393,9 +393,8 @@ and every sign-up button said "Join Waitlist" and opened a ClickUp form.
 - Every sign-up button goes to `https://my.dailyminty.com/signup`, worded by place:
   - **Sign up**: the navbar and the learning hero's first button;
   - **Get started**: the home hero's big button (close to "Get started with Minty", its wording
-    until July);
-  - **Try it for free**: the three pricing cards (they said "Try for free" until mid-July) and
-    the home page's bottom banner.
+    until July), with a small "Try it for free" line under it, and the home page's bottom banner;
+  - **Try it for free**: the three pricing cards (they said "Try for free" until mid-July).
 - **The address is one setting.** `HUB_URL`, default `https://my.dailyminty.com`, set in
   `site.ts`, `next.config.ts`'s `env` and `.env.example`. It replaced `WAITLIST_URL`, so an old
   value left on Vercel cannot point Log In at the beta app. Delete `WAITLIST_URL` and
@@ -405,11 +404,11 @@ and every sign-up button said "Join Waitlist" and opened a ClickUp form.
 - **The selected Super Minty card**: its two small lines are full dark ink, not 80% (4.1:1, under
   AA for small text, now 6.2:1). The teal fill stays (owner, 2026-10-26).
 - **The home banner** reads "Ready to start? / {days}-day free trial" (the pricing page's own
-  "{days}-day free trial") with a Try it for free button. It said "Interested? / Keep me updated
+  "{days}-day free trial") with a Get started button. It said "Interested? / Keep me updated
   / Join the Waitlist" since it was added on 2026-07-29.
 - **zh-hk wording is a draft awaiting review:**
   - 註冊 (Sign up);
-  - 立即開始 (Get started);
+  - 立即開始 (Get started, the hero and the banner);
   - 免費試用 (Try it for free);
   - 準備好開始了嗎？ / {days} 日免費試用 (the banner);
   - 繁體中文 / 繁中 (the language's name).

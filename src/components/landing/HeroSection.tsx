@@ -35,20 +35,34 @@ export default function HeroSection({ hero }: { hero: LandingContent["hero"] }) 
             <p className="text-[15px] md:text-[19px] max-w-[460px] md:max-w-none md:whitespace-nowrap mx-auto md:mx-0 text-ink-soft mb-6 md:mb-8">
               {hero.lede}
             </p>
-            {/* Generous bottom margin: the Sign up CTA's pulsing ring expands ~18px
-              past the button edge, so a tighter gap lets it wash over this line. */}
+            {/* Generous bottom margin: the Get started CTA's pulsing ring expands ~18px
+              past the button edge, so a tighter gap lets it wash over this line. The line under
+              the button stays in the flow, so it can never cover the other button when the row
+              wraps (the Chinese buttons are wider). From md, "See how it works" carries an
+              invisible line of the same height, so on one row the two buttons stay centred. */}
             <div className="flex gap-2 md:gap-3.5 items-center justify-center md:justify-start flex-wrap mb-6 md:mb-9">
-              <Button
-                href={hero.primaryCta.href}
-                external={hero.primaryCta.external}
-                variant="waitlist"
-                size="xl"
-              >
-                {hero.primaryCta.label}
-              </Button>
-              <Button href={hero.secondaryCta.href} variant="text" size="lg">
-                {hero.secondaryCta.label} <Icon name="arrow_forward" />
-              </Button>
+              <div className="flex flex-col items-center">
+                <Button
+                  href={hero.primaryCta.href}
+                  external={hero.primaryCta.external}
+                  variant="waitlist"
+                  size="xl"
+                >
+                  {hero.primaryCta.label}
+                </Button>
+                {/* Clear of the pulsing ring (~18px). */}
+                <span className="mt-5 text-[13px] font-semibold text-ink-muted">
+                  {hero.primaryCta.note}
+                </span>
+              </div>
+              <div className="flex flex-col items-center">
+                <Button href={hero.secondaryCta.href} variant="text" size="lg">
+                  {hero.secondaryCta.label} <Icon name="arrow_forward" />
+                </Button>
+                <span aria-hidden="true" className="invisible hidden md:block mt-5 text-[13px]">
+                  &nbsp;
+                </span>
+              </div>
             </div>
             <span className="flex items-center gap-2 text-[13px] text-ink-muted flex-wrap">
               <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-teal text-white shrink-0">

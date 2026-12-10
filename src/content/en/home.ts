@@ -11,6 +11,8 @@ const home = {
     seeHow: "See how it works",
     // The big button: to the app's sign-up page.
     getStarted: "Get started",
+    // The small line under it.
+    getStartedNote: "Try it for free",
     // "Sync directly with" + the Xero name, which stays in English.
     trustBefore: "Sync directly with",
     imageAlt: "Daily Minty hero image showing a cat with a laptop and phone",
@@ -90,7 +92,7 @@ const home = {
     // {days} is the free trial (src/config/pricing.ts).
     eyebrow: "Ready to start?",
     title: "{days}-day free trial",
-    button: "Try it for free",
+    button: "Get started",
     mascotAlt: "Minty mascot superhero with red cape",
   },
 };

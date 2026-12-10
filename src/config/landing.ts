@@ -17,6 +17,7 @@ export function landingContent(t: Dictionary) {
       lede: home.hero.lede,
       primaryCta: {
         label: home.hero.getStarted,
+        note: home.hero.getStartedNote,
         href: siteConfig.signupUrl,
         external: true,
       },
