@@ -13,7 +13,7 @@ const contact = {
     eyebrow: "We're here to help",
     // "Talk to" + "Minty." (the name, drawn in colour).
     titleBefore: "Talk to",
-    body: "Real humans, fast answers. Whether you've hit a snag, want a hand setting up, or just have a question about your numbers — drop us a line.",
+    body: "Real people, helpful answers. Whether you've hit a snag, want a hand setting up, or just have a question about your numbers — drop us a line.",
     imageAlt: "Minty, the cat mascot, at a desk wearing a headset",
   },
   form: {

@@ -24,7 +24,7 @@ const dictionary: Dictionary = {
         "Minty",
         "Daily Minty",
       ],
-      replyPromise: "我們會在一個工作天內回覆。",
+      replyPromise: "我們會盡量在一個工作天內回覆。",
     },
     nav: {
       home: "主頁",
@@ -101,7 +101,7 @@ const dictionary: Dictionary = {
       lede: "收據有紀錄，每筆數更易追查。",
       seeHow: "了解 Minty怎樣運作",
       getStarted: "立即開始",
-      trial: "{days} 日免費試用",
+      trial: "{days} 日免費試用・無需信用卡",
       trustBefore: "同步至",
       imageAlt: "Daily Minty 主視覺圖：一隻貓與手提電腦和手機",
     },
@@ -171,6 +171,7 @@ const dictionary: Dictionary = {
       eyebrow: "準備好開始了嗎？",
       title: "{days} 日免費試用",
       button: "立即開始",
+      note: "無需信用卡",
       mascotAlt: "披着紅色披風的 Minty 超級英雄吉祥物",
     },
   },
@@ -198,7 +199,7 @@ const dictionary: Dictionary = {
         features: ["每日零用現金", "現金流及 PDF 報告", "Xero 同步（現金記錄）", "團隊邀請及角色"],
       },
       paymentRequest: {
-        description: "建立供應商付款申請，記錄付款進度及相關資料。",
+        description: "建立供應商付款申請，記錄付款進度及到期日。",
         features: [
           "付款程序及提醒",
           "供應商及賣家名稱",
@@ -214,7 +215,7 @@ const dictionary: Dictionary = {
         subText: "{pettyCash} + {paymentRequest}，按月收費。",
         featuresHeading: "包括兩項服務的全部功能：",
         everythingFrom: "{plan} 的全部功能",
-        features: ["Xero 同步（完整）", "多間店舖管理", "團隊邀請及角色"],
+        features: ["Xero 同步（現金記錄、賬單及付款）", "多間店舖管理", "團隊邀請及角色"],
         badge: "兩項功能更抵用",
       },
       note: "*所有價格均以港元計算，按每間店舖每月收費。單項功能每月 {price}；{superMinty} 每月 {superPrice}，包含兩項功能。",
@@ -504,7 +505,7 @@ const dictionary: Dictionary = {
         q3: {
           question: "付款手續費會在 Xero 哪裏顯示？",
           answer:
-            "每當你在 Minty Publish，我都會替你把每筆交易放到 Xero 的正確位置。從 Petty Cash 單元 Publish，我會記錄在 Spend & Receive Money 之下，你可以隨時在 Xero 主頁的 Cash In & Out 查看。每筆零用現金交易都會在那裏顯示，並按類型排列。從 Payment Request 單元 Publish，我則會記入 Bills，你只需打開 Xero 的 Bills 頁面，就會看到已記錄的交易。",
+            "每當你在 Minty Publish，我都會替你把每筆交易放到 Xero 的對應位置。從 Petty Cash 單元 Publish，我會記錄在 Spend & Receive Money 之下，你可以隨時在 Xero 主頁的 Cash In & Out 查看。每筆零用現金交易都會在那裏顯示，並按類型排列。從 Payment Request 單元 Publish，我則會記入 Bills，你只需打開 Xero 的 Bills 頁面，就會看到已記錄的交易。",
         },
         q4: {
           question: "如何在 Xero 核對銷售記錄？",
@@ -548,7 +549,7 @@ const dictionary: Dictionary = {
     },
     support: {
       title: "遠有問題？",
-      body: "找不到答案？{replyPromise} 我們的團隊熟悉日常記賬及對數工作，歡迎聯絡我們。",
+      body: "找不到答案？{replyPromise} 我們樂意協助解答收支記錄問題，歡迎聯絡我們。",
       contact: "聯絡支援團隊",
       pricing: "查看收費計劃",
       mascotAlt: "貓咪吉祥物 Minty 在揮手",

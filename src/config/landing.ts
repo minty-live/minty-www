@@ -107,6 +107,7 @@ export function landingContent(t: Dictionary) {
       eyebrow: home.keepMeUpdated.eyebrow,
       title: fmt(home.keepMeUpdated.title, { days: TRIAL_DAYS }),
       buttonText: home.keepMeUpdated.button,
+      note: home.keepMeUpdated.note,
       buttonHref: siteConfig.signupUrl,
       backgroundImage: "/landing/sky.webp",
       mascotImage: "/landing/super.webp",

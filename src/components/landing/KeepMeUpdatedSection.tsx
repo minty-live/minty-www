@@ -52,6 +52,7 @@ export default function KeepMeUpdatedSection({
                 </svg>
               </span>
             </a>
+            <p className="mt-4 text-sm font-medium text-ink/70">{keepMeUpdated.note}</p>
           </div>
 
           {/* Floating mascot */}
