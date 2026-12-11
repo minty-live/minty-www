@@ -27,9 +27,12 @@ export const siteConfig = {
   cookieUrl: "/legal/cookies",
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@dailyminty.com",
   // The public Microsoft Bookings page (a shared booking page, "Anyone can book"): the Contact
-  // page's "Book a call" card links here (owner, 2026-12-11). Empty until the page is published:
-  // the card is not shown while it is empty, so no visitor meets a dead link.
-  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
+  // page's "Book a call" card links here (owner, 2026-12-11). The page lives on the
+  // oliveandvinehk.com Microsoft 365 mailbox, so that domain shows in this one address. Set it
+  // empty to hide the card: it is not shown while the address is empty.
+  bookingUrl:
+    process.env.NEXT_PUBLIC_BOOKING_URL ??
+    "https://bookings.cloud.microsoft/book/DailyMintyLimited@oliveandvinehk.com/",
   // The social preview card (og:image / twitter:image): a true 1200x630 PNG, the size the card
   // is declared as and the one every platform renders (some refuse webp). Cropped from the hero
   // art (public/landing/hero-cat-laptop-phone.webp) on 2026-10-26; replace the file to change it.
