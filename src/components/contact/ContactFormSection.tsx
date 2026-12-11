@@ -555,6 +555,17 @@ export default function ContactFormSection() {
             external
             linkText={t.cards.whatsapp.link}
           />
+          {/* Only once the Bookings page is published (siteConfig.bookingUrl). */}
+          {siteConfig.bookingUrl && (
+            <ContactCard
+              icon={<Icon name="calendar_month" className="w-4 md:w-5 h-4 md:h-5 text-teal-deep" />}
+              title={t.cards.booking.title}
+              text={t.cards.booking.body}
+              href={siteConfig.bookingUrl}
+              external
+              linkText={t.cards.booking.link}
+            />
+          )}
           <ContactCard
             icon={<Icon name="help" className="w-4 md:w-5 h-4 md:h-5 text-teal-deep" />}
             title={t.cards.help.title}

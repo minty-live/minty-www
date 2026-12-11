@@ -653,6 +653,11 @@ const dictionary: Dictionary = {
         body: "辦公時間內，可透過 WhatsApp 與我們的團隊對話。",
         link: "開始聊天 →",
       },
+      booking: {
+        title: "預約通話",
+        body: "選擇合適的時間，與我們的團隊進行視像通話。",
+        link: "預約時間 →",
+      },
       help: {
         title: "幫助中心",
         body: "逐步操作指南、教學影片及常見問題解答。",

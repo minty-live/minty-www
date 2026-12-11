@@ -22,6 +22,16 @@ test("the form renders with its required fields and a submit button", async ({ p
   await expect(form.locator('button[type="submit"]')).toBeEnabled();
 });
 
+test("the Book a call card opens the Microsoft Bookings page in a new tab", async ({ page }) => {
+  await page.goto("/resources/contact");
+  const link = page.getByRole("link", { name: /Book a time/ });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://bookings.cloud.microsoft/book/DailyMintyLimited@oliveandvinehk.com/",
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+});
+
 test("nothing is red when the page opens, and required fields say so to screen readers", async ({
   page,
 }) => {
