@@ -111,6 +111,12 @@ const contact = {
       body: "Chat directly with our team on WhatsApp during business hours.",
       link: "Start chat →",
     },
+    // Opens the Microsoft Bookings page (siteConfig.bookingUrl) in a new tab.
+    booking: {
+      title: "Book a call",
+      body: "Pick a time that suits you for a video call with our team.",
+      link: "Book a time →",
+    },
     help: {
       title: "Help centre",
       body: "Step-by-step guides, video walkthroughs, and answers to the most common questions.",

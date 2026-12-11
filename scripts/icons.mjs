@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 const NAMES = [
   "account_balance_wallet",
   "arrow_forward",
+  "calendar_month",
   "chat",
   "check_circle",
   "close",
