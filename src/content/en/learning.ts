@@ -164,8 +164,7 @@ const learning = {
   supportCards: [
     {
       title: "Contact support",
-      description:
-        "Contact Daily Minty for more information, personalised help, or to book an hour with a specialist.",
+      description: "Contact Daily Minty for more information or personalised help.",
       linkText: "Send a message",
     },
     {

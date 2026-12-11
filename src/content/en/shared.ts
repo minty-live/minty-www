@@ -7,19 +7,19 @@ const shared = {
   site: {
     tagline: "Daily closing, finally calm.",
     description:
-      "Daily Minty helps small businesses close the day with confidence. Petty cash and payment requests, synced to Xero, in one calm dashboard.",
+      "Daily Minty helps small businesses close the day with less stress. Petty cash and payment requests, synced to Xero, in one calm dashboard.",
     keywords: [
       "daily cash close",
       "petty cash app",
       "bill payment app",
       "Xero integration",
-      "POS reconciliation",
+      "cash reconciliation",
       "small business accounting",
       "Minty",
       "Daily Minty",
     ],
     // The one reply-time promise the site makes (the contact page and the support cards).
-    replyPromise: "We reply within one business day.",
+    replyPromise: "We aim to reply within one business day.",
   },
   nav: {
     home: "Home",

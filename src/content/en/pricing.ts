@@ -11,7 +11,7 @@ const pricing = {
   },
   hero: {
     title: "Minty Pricing Plans",
-    subtitle: "One subscription. Every daily-closing tool you need.",
+    subtitle: "One subscription for your daily closing.",
     imageAlt: "Minty Superhero Mascot",
   },
   grid: {
@@ -27,7 +27,7 @@ const pricing = {
     },
     pettyCash: {
       description:
-        "Track every dollar in and out of the till — receipts, floats, and daily reconciliation.",
+        "Track cash in and out of the till — receipts, floats, and daily reconciliation.",
       features: [
         "Daily petty cash",
         "Cash flow & PDF report",
@@ -36,7 +36,7 @@ const pricing = {
       ],
     },
     paymentRequest: {
-      description: "Request supplier payments, log what you paid, and never miss a due date.",
+      description: "Request supplier payments, log what you paid, and keep track of due dates.",
       features: [
         "Payment scheduling & reminder",
         "Supplier & vendor directory",
@@ -52,7 +52,11 @@ const pricing = {
       featuresHeading: "Everything in both services:",
       // {plan} is a plan name.
       everythingFrom: "Everything from {plan}",
-      features: ["Xero sync (full)", "Multi-shop management", "Team invites & roles"],
+      features: [
+        "Xero sync (cash entries, bills & payments)",
+        "Multi-shop management",
+        "Team invites & roles",
+      ],
       badge: "Best Value",
     },
     note: "*Prices in HKD, billed monthly per shop. Subscribe to one service for {pricePerMonth}, or add the second for just {extra} more — the {superMinty} bundle at {superPricePerMonth}.",

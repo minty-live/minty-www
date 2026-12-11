@@ -31,7 +31,7 @@ const faq = {
   },
   support: {
     title: "Still need a hand?",
-    body: "Can't find the answer here? {replyPromise} We're real people who actually run the numbers.",
+    body: "Can't find the answer here? {replyPromise} We're real people, happy to help with your numbers.",
     contact: "Contact Support",
     pricing: "See pricing plans",
     mascotAlt: "Minty, the cat mascot, waving",

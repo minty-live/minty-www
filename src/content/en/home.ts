@@ -7,13 +7,13 @@ const home = {
       "Daily Minty makes daily cash closing simple. Petty cash, payment requests and Xero sync in one calm dashboard for small business owners.",
   },
   hero: {
-    lede: "No more lost receipts, no more missing numbers.",
+    lede: "Snap the receipt, settle the numbers.",
     seeHow: "See how it works",
     // The big button: to the app's sign-up page.
     getStarted: "Get started",
     // The ticked line under the buttons: the free trial ({days}, src/config/pricing.ts), then
     // "Syncs with" + the Xero name, which stays in English.
-    trial: "{days}-day free trial",
+    trial: "{days}-day free trial · no card needed",
     trustBefore: "Syncs with",
     imageAlt: "Daily Minty hero image showing a cat with a laptop and phone",
   },
@@ -37,7 +37,7 @@ const home = {
       },
       {
         title: "Get a clean daily report",
-        body: "A clean, accurate summary that's ready to review, share or export.",
+        body: "A clear, organised summary that's ready to review, share or export.",
       },
     ],
   },
@@ -70,11 +70,11 @@ const home = {
     cards: [
       {
         alt: "Checkmark icon",
-        body: "Account accurately, and less stress around daily figures.",
+        body: "Keep clear daily records, with less stress around the figures.",
       },
       {
         alt: "Sync circle icon",
-        body: "Trust your daily numbers and sync them directly to Xero.",
+        body: "See your daily numbers clearly and sync them directly to Xero.",
       },
       {
         alt: "Plan card icon",
@@ -93,6 +93,8 @@ const home = {
     eyebrow: "Ready to start?",
     title: "{days}-day free trial",
     button: "Get started",
+    // The small line under the button: the trial's condition, as the FAQ states it.
+    note: "No card needed",
     mascotAlt: "Minty mascot superhero with red cape",
   },
 };
