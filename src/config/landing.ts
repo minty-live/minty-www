@@ -17,7 +17,8 @@ export function landingContent(t: Dictionary) {
       lede: home.hero.lede,
       primaryCta: {
         label: home.hero.getStarted,
-        href: siteConfig.signupUrl,
+        // The app's sign-in page (the user, 2026-12-16); it went to sign-up.
+        href: siteConfig.loginUrl,
         external: true,
       },
       secondaryCta: {
@@ -108,7 +109,8 @@ export function landingContent(t: Dictionary) {
       title: fmt(home.keepMeUpdated.title, { days: TRIAL_DAYS }),
       buttonText: home.keepMeUpdated.button,
       note: home.keepMeUpdated.note,
-      buttonHref: siteConfig.signupUrl,
+      // Get started, like the hero: the app's sign-in page (the user, 2026-12-16).
+      buttonHref: siteConfig.loginUrl,
       backgroundImage: "/landing/sky.webp",
       mascotImage: "/landing/super.webp",
       mascotAlt: home.keepMeUpdated.mascotAlt,

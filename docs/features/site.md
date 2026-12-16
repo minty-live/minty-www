@@ -298,12 +298,12 @@ redesign); the crawler check reads text whatever its visibility.
 
 All in `src/config/site.ts`:
 
-| What                                                                             | Where it goes                                                       |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Sign up (navbar, home, pricing cards, learning hero), Try for free (home banner) | `<HUB_URL>/signup` - `https://my.dailyminty.com/signup`             |
-| Log In (navbar, phone menu, learning hero)                                       | `<HUB_URL>/login` - `https://my.dailyminty.com/login`               |
-| Legal, Privacy (footer); privacy policy (contact form)                           | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below) |
-| Contact                                                                          | `mailto:hello@dailyminty.com`, WhatsApp, the contact page           |
+| What                                                                           | Where it goes                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| Sign up (navbar, learning hero), Try it for free (pricing cards)               | `<HUB_URL>/signup` - `https://my.dailyminty.com/signup`             |
+| Log In (navbar, phone menu, learning hero), Get started (home hero and banner) | `<HUB_URL>/login` - `https://my.dailyminty.com/login`               |
+| Legal, Privacy (footer); privacy policy (contact form)                         | the Legal centre, `/legal` and `/legal/*` (since 2026-12-01; below) |
+| Contact                                                                        | `mailto:hello@dailyminty.com`, WhatsApp, the contact page           |
 
 The operator is **Daily Minty Limited** (`siteConfig.author`, since 2026-12-01; it was "Olive & Vine
 HK"): the footer's copyright, the page metadata (`authors`, `creator`, `publisher`) and the JSON-LD
@@ -389,12 +389,13 @@ Prepared on `development` before the launch; production follows with the next me
 Until then (held since 2026-10-26) Log In went to the beta app at `www.minty.oliveandvinehk.com`
 and every sign-up button said "Join Waitlist" and opened a ClickUp form.
 
-- **Log In** goes to `https://my.dailyminty.com/login`.
+- **Log In** goes to `https://my.dailyminty.com/login`, and so does **Get started** (the home
+  hero and the bottom banner; the user, 2026-12-16 - it went to sign-up).
 - Every sign-up button goes to `https://my.dailyminty.com/signup`, worded by place:
   - **Sign up**: the navbar and the learning hero's first button;
-  - **Get started**: the home hero's big button (close to "Get started with Minty", its wording
-    until July), and the home page's bottom banner. Under the hero's buttons, two ticks:
-    "{days}-day free trial" and "Syncs with Xero" (it said "Sync directly with Xero");
+  - (Get started - the home hero's big button and the bottom banner - went here until
+    2026-12-16; it now goes to sign-in, above. Under the hero's buttons, two ticks:
+    "{days}-day free trial" and "Syncs with Xero".)
   - **Try it for free**: the three pricing cards (they said "Try for free" until mid-July).
 - **The address is one setting.** `HUB_URL`, default `https://my.dailyminty.com`, set in
   `site.ts`, `next.config.ts`'s `env` and `.env.example`. It replaced `WAITLIST_URL`, so an old

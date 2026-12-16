@@ -52,3 +52,21 @@ test("sitemap.xml and robots.txt are served and agree", async ({ request }) => {
   // The test-only language is never published.
   expect(xml).not.toContain("/test");
 });
+
+// The home page's two "Get started" buttons (the hero and the "Ready to start?" banner) go to
+// the app's sign-in page (the user, 2026-12-16); every Sign up / Try it for free stays on sign-up.
+test("Get started goes to the app's sign-in page", async ({ page }) => {
+  await page.goto("/");
+  // By text, not role: the banner fades in on scroll, so it is not yet visible at the top.
+  const getStarted = page.locator("a", { hasText: /^\s*Get started\s*$/ });
+  await expect(getStarted).toHaveCount(2);
+  for (const href of await getStarted.evaluateAll((els) =>
+    els.map((el) => el.getAttribute("href")),
+  )) {
+    expect(href).toBe("https://my.dailyminty.com/login");
+  }
+  await expect(page.getByRole("link", { name: "Sign up", exact: true }).first()).toHaveAttribute(
+    "href",
+    "https://my.dailyminty.com/signup",
+  );
+});
